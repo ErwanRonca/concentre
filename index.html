@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2D7A4C">
+<meta name="theme-color" content="#3B6B43">
 <script>
 /* Thème choisi dans Réglages (jour / nuit / auto), appliqué avant l'affichage pour éviter un flash. */
 (function(){var t=null;try{t=localStorage.getItem("pousse.theme");}catch(e){}
   if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);
   var dark=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-  if(dark)document.querySelector('meta[name="theme-color"]').setAttribute("content","#151515");})();
+  if(dark)document.querySelector('meta[name="theme-color"]').setAttribute("content","#12170F");})();
 </script>
 <title>Concentré</title>
 <meta name="description" content="Le pomodoro en équipe : reste concentré·e, fais pousser ta plante, récolte des tomates et grimpe au classement avec tes amis.">
@@ -21,26 +21,26 @@
 <style>
 /* Layout: one app shell — timer stage left, live club column right; Club, Groupes and Profil are their own views behind hash tabs. */
 :root{
-  --bg:#EEF2EC; --surface:#FFFFFF; --surface-2:#F6F8F4; --ink:#17221B; --muted:#5B6A60; --line:#D7DFD5;
-  --tomato:#E0442A; --tomato-ink:#FFFFFF; --leaf:#2D7A4C; --leaf-2:#8BBF6A; --soil:#5C3F2C; --pot:#C4673F; --dead:#A08F72;
-  --gold:#C9961A; --silver:#8E9AA3; --bronze:#B0703C;
-  --c-etudes:#3D6FD6; --c-travail:#7A4FC9; --c-lecture:#C9801A; --c-creatif:#D2468A; --c-perso:#23958A;
+  --bg:#E8ECDD; --surface:#FBFCF6; --surface-2:#F0F3E6; --ink:#1F2A1E; --muted:#586550; --line:#D5DBC6;
+  --tomato:#C23A20; --tomato-ink:#FFFFFF; --leaf:#3B6B43; --leaf-2:#8CA86B; --soil:#4A3426; --pot:#B4602F; --dead:#8C7850;
+  --gold:#B98A22; --silver:#89948C; --bronze:#A8673A;
+  --c-etudes:#47709F; --c-travail:#7A62A6; --c-lecture:#B9791B; --c-creatif:#B5506E; --c-perso:#2E7F78;
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
   --r:14px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#151515; --surface:#1E1E1E; --surface-2:#262626; --ink:#ECECEC; --muted:#A1A1A1; --line:#333333;
-  --tomato:#FF6347; --tomato-ink:#1A0D09; --leaf:#5DBA7F; --leaf-2:#A4D486; --soil:#7A5A42; --pot:#B65E3A; --dead:#8C7D64;
+  --bg:#12170F; --surface:#1B2219; --surface-2:#252E21; --ink:#ECEFE3; --muted:#A6B29B; --line:#36422F;
+  --tomato:#EE6A48; --tomato-ink:#1C0B05; --leaf:#86B06C; --leaf-2:#B3CC8F; --soil:#7A5A42; --pot:#B65E3A; --dead:#A8946A;
   --gold:#E2B33C; --silver:#AEB9C2; --bronze:#D08A52;
-  --c-etudes:#7EA2F0; --c-travail:#A988E6; --c-lecture:#E8A548; --c-creatif:#EE7DB2; --c-perso:#55C4B8;
+  --c-etudes:#86ABD6; --c-travail:#B09BDA; --c-lecture:#E0AC55; --c-creatif:#E38BA5; --c-perso:#63B5AC;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#151515; --surface:#1E1E1E; --surface-2:#262626; --ink:#ECECEC; --muted:#A1A1A1; --line:#333333;
-  --tomato:#FF6347; --tomato-ink:#1A0D09; --leaf:#5DBA7F; --leaf-2:#A4D486; --soil:#7A5A42; --pot:#B65E3A; --dead:#8C7D64;
+  --bg:#12170F; --surface:#1B2219; --surface-2:#252E21; --ink:#ECEFE3; --muted:#A6B29B; --line:#36422F;
+  --tomato:#EE6A48; --tomato-ink:#1C0B05; --leaf:#86B06C; --leaf-2:#B3CC8F; --soil:#7A5A42; --pot:#B65E3A; --dead:#A8946A;
   --gold:#E2B33C; --silver:#AEB9C2; --bronze:#D08A52;
-  --c-etudes:#7EA2F0; --c-travail:#A988E6; --c-lecture:#E8A548; --c-creatif:#EE7DB2; --c-perso:#55C4B8;
+  --c-etudes:#86ABD6; --c-travail:#B09BDA; --c-lecture:#E0AC55; --c-creatif:#E38BA5; --c-perso:#63B5AC;
   color-scheme:dark}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -326,6 +326,7 @@ button:disabled{cursor:not-allowed}
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#focus" data-v="focus">Focus</a>
+      <a href="#jardin" data-v="jardin">Jardin</a>
       <a href="#club" data-v="club">Communauté</a>
       <a href="#groupes" data-v="groupes">Guildes</a>
       <a href="#boutique" data-v="boutique">Boutique</a>
@@ -368,7 +369,7 @@ button:disabled{cursor:not-allowed}
         <div class="chips" id="cats" role="group" aria-label="Catégorie"></div>
         <input class="task" id="task-label" maxlength="80" placeholder="Sur quoi tu travailles ? (ex. chapitre 3 du mémoire)" autocomplete="off">
         <div class="stage">
-          <svg class="ring" id="ring" viewBox="0 0 300 300" role="img" aria-label="Ta plante"></svg>
+          <div class="ringbox"><div class="pl3" id="pl3" aria-hidden="true"></div><svg class="ring" id="ring" viewBox="0 0 300 300" role="img" aria-label="Ta plante"></svg></div>
           <div class="readout">
             <div class="time" id="time">25:00</div>
             <div class="phase" id="phase">Prêt à planter</div>
@@ -406,6 +407,9 @@ button:disabled{cursor:not-allowed}
       </aside>
     </div>
   </section>
+
+  <!-- JARDIN -->
+  <section class="view" id="v-jardin"><div class="card jcard" id="jbox"></div></section>
 
   <!-- CLUB -->
   <section class="view" id="v-club">
@@ -465,7 +469,7 @@ button:disabled{cursor:not-allowed}
 
   <!-- BOUTIQUE -->
   <section class="view" id="v-boutique">
-    <p class="view-intro">Dépense tes <b>tomates</b> (1 toutes les 10 min de focus réussi) pour un avatar. Plus il est rare, plus il faut d'heures de focus pour l'avoir : de quoi montrer ce que tu as accompli.</p>
+    <p class="view-intro">Dépense tes <b>tomates</b> (1 toutes les 10 min de focus réussi) pour ton jardin ou pour un avatar.</p>
     <div class="side" id="shop"></div>
   </section>
 
@@ -742,6 +746,43 @@ button:disabled{cursor:not-allowed}
 .login-err{color:var(--tomato)!important;margin:12px 0 0!important;min-height:1em}
 .account-btn{display:block;margin:24px auto calc(24px + env(safe-area-inset-bottom,0px));font:inherit;font-size:.8rem;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
 </style>
+<style id="style-jardin">
+/* Style « jardin » validé le 19/12/2026 : couleurs, ombres qui tombent en bas à droite, plant au tuteur dans le minuteur */
+:root{--ombre:7px 12px 26px -16px rgba(52,62,24,.42);--herbe:#8F9B50}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ombre:7px 14px 28px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--ombre:7px 14px 28px -14px rgba(0,0,0,.7)}
+.card,.nav{box-shadow:var(--ombre)}
+.nav a[aria-current="page"]{background:var(--leaf);color:var(--bg)}
+.preset[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.bar i{background:var(--herbe)}.bar.xp i{background:var(--tomato)}.wk-col i{background:var(--herbe)}
+@media (min-width:861px){.grid{grid-template-rows:auto 1fr}.grid>.timer{grid-column:1;grid-row:1}.grid>aside.side{grid-column:2;grid-row:1/span 2}}
+.ringbox{position:relative;width:min(300px,100%);aspect-ratio:1;flex:none}
+.stage .ringbox svg.ring{position:absolute;inset:0;width:100%;height:100%}
+.pl3{position:absolute;inset:9.5% 15.5% 13.5% 15.5%}
+.pl3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0s linear .7s;user-select:none}
+.pl3 img.on{opacity:1;transition:opacity .7s}
+.ring-track{stroke:color-mix(in srgb,var(--herbe) 28%,var(--surface))}
+.ring-fill{stroke:var(--leaf)}.ring-fill.brk{stroke:var(--c-perso)}
+.garden{gap:8px;min-height:64px}.garden .mini{width:44px;height:60px;object-fit:contain;object-position:bottom}
+.jcard{padding:0;overflow:hidden}.jcard iframe{display:block;width:100%;border:0;height:max(560px,calc(100dvh - 130px))}
+.en-jardin .wrap{padding-bottom:16px}.en-jardin .sup-btn,.en-jardin .account-btn{display:none}
+
+.arbre-g{flex-direction:row;align-items:center;gap:28px}
+.arbre-g img{width:min(300px,42%);height:auto;flex:none}
+.arbre-t{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0;max-width:520px}
+
+.rayons{align-self:flex-start}.rayons button{padding:7px 18px;font-size:.92rem}
+.jimg{width:100%;height:104px;display:flex;align-items:center;justify-content:center}
+.jimg img,.jimg svg{max-width:100%;max-height:100%;width:auto;height:auto}
+.shop-item.jit{gap:4px}.shop-item.jit .btn{margin-top:6px}.shop-item.jit .hint{color:var(--muted);line-height:1.3}
+.shop-item .btn .tom-ico{margin-right:0}
+
+@media (max-width:620px){
+  .arbre-g{flex-direction:column;text-align:center;gap:8px}.arbre-g img{width:min(260px,80%)}.arbre-t{width:100%}
+  .jcard{margin-inline:-8px}.jcard iframe{height:calc(100dvh - 150px);min-height:520px}
+}
+@media (prefers-reduced-motion:reduce){.pl3 img,.pl3 img.on{transition:none}}
+</style>
 <script>
 /* Pont entre l'app et cloud.js (Supabase) : même interface que window.claude.use("db"|"user"). */
 window.__pousseCloud=new Promise(r=>{window.__pousseCloudReady=r;});
@@ -914,7 +955,10 @@ function plantInner(p,dead){
   out+=`<ellipse cx="100" cy="170" rx="40" ry="6" class="pl-soil"/><path d="M62 172h76l-9 38h-58z" class="pl-pot"/><rect x="56" y="164" width="88" height="12" rx="3" class="pl-rim"/>`;
   return out;
 }
-function miniPlant(ok,title){const s=svg(`<svg viewBox="20 30 160 185" role="img"><title></title>${plantInner(ok?1:0.6,!ok)}</svg>`);s.querySelector("title").textContent=title;return s;}
+/* plant de tomate en images : 7 étapes + fané, fondu entre deux étapes */
+const ETAPES=[0,.1,.24,.4,.6,.8,1];
+function pousse3d(p,dead){const b=$("pl3");if(!b)return;if(!b.childElementCount)for(let i=0;i<8;i++)b.append(el("img",{src:"plante/s"+i+".webp",alt:"",draggable:"false"}));let i=7;if(!dead){i=0;ETAPES.forEach((t,j)=>{if(p>=t)i=j;});}[...b.children].forEach((m,j)=>m.classList.toggle("on",j===i));}
+function miniPlant(ok,title){return el("img",{class:"mini",src:"plante/"+(ok?"ok":"ko")+".webp",alt:title,title,width:44,height:60});}
 
 /* ---------- timer ---------- */
 const GRACE=10000;
@@ -992,7 +1036,7 @@ function renderTimer(full){
   const sec=Math.max(0,Math.ceil(time/1000));$("time").textContent=pad(Math.floor(sec/60))+":"+pad(sec%60);
   const key=(dead?"d":"")+Math.round(p*200)+"|"+Math.round(ring*600)+ringCls;
   if(key!==lastPlantKey){lastPlantKey=key;
-    $("ring").innerHTML=`<circle cx="150" cy="150" r="138" stroke-width="8" class="ring-track"/><circle cx="150" cy="150" r="138" stroke-width="8" class="ring-fill${ringCls}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,ring)))).toFixed(1)}" transform="rotate(-90 150 150)"/><svg x="50" y="38" width="200" height="220" viewBox="0 0 200 220">${plantInner(p,dead)}</svg>`;}
+    $("ring").innerHTML=`<circle cx="150" cy="150" r="138" stroke-width="8" class="ring-track"/><circle cx="150" cy="150" r="138" stroke-width="8" class="ring-fill${ringCls}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,ring)))).toFixed(1)}" transform="rotate(-90 150 150)"/>`;pousse3d(p,dead);}
   if(!full)return;
   const ph=$("phase"),sub=$("phase-sub"),acts=$("actions");acts.replaceChildren();
   const locked=busy()||T.phase==="break";
@@ -1528,7 +1572,11 @@ function renderGuilds(){
       el("button",{class:"btn sm green",disabled:ids.length>=GUILD_MAX,onclick:()=>answerRequest(g.id,u,true),text:"Accepter"}),
       el("button",{class:"btn sm",onclick:()=>answerRequest(g.id,u,false),text:"Refuser"}),
       ids.length>=GUILD_MAX?el("span",{class:"muted",text:"guilde complète"}):null))));
-  box.append(head,goalCard,
+  const hh=Math.round(ids.reduce((a,id)=>a+((m[id]||{}).totalMin||0),0)/60),PAL=[25,100,300,1000],nv=PAL.filter(x=>hh>=x).length+1,suiv=PAL[nv-1];
+  const arbre=el("div",{class:"card arbre-g"},el("img",{src:"jardin/arbre.webp",alt:"L'arbre de la guilde"}),el("div",{class:"arbre-t"},el("div",{class:"eyebrow",text:"L'arbre de la guilde"}),el("h2",{text:"Niveau "+nv}),
+    el("p",{class:"muted",style:"margin:0",text:"Il grandit avec les heures de focus de toute la guilde. Chaque membre le retrouve au centre de son jardin."}),
+    suiv?el("div",{class:"bar"},el("i",{style:"width:"+Math.round(hh/suiv*100)+"%"})):null,el("span",{class:"num small",text:suiv?hh+" h sur "+suiv+" h pour le niveau "+(nv+1):hh+" h de focus"})));
+  box.append(head,arbre,goalCard,
     el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Fil de la guilde"}),el("span",{class:"muted small",text:reqIds.length?plural(reqIds.length,"demande")+" en attente · 7 derniers jours":"7 derniers jours"})),...reqRows,feed),
     el("div",{class:"two"},el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Membres"}),el("span",{class:"muted small",text:ids.filter(id=>(m[id]||{}).focusUntil>now).length+" en focus"})),mem),
       el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Classement de la semaine"})),board)));
@@ -1678,7 +1726,7 @@ function applyTheme(t){
   try{if(t==="auto")localStorage.removeItem("pousse.theme");else localStorage.setItem("pousse.theme",t);}catch(e){}
   if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
   const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#151515":"#2D7A4C");
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#12170F":"#3B6B43");
   renderSettings();lastPlantKey="";renderTimer(true);
 }
 function renderSettings(){renderDur();renderInventory();renderAmbStats();
@@ -1700,11 +1748,12 @@ $("autobreak").addEventListener("change",e=>{cfg.autoBreak=e.target.checked;save
 document.querySelectorAll(".preset[data-break]").forEach(b=>b.addEventListener("click",()=>setDur("break",b.dataset.break)));
 $("set-account").addEventListener("click",()=>{const acc=document.querySelector(".account-btn");if(acc)acc.click();});
 
-let view="focus";const VIEWS=["focus","club","groupes","profil","boutique","retours","reglages"];
+let view="focus";const VIEWS=["focus","jardin","club","groupes","profil","boutique","retours","reglages"];
 function route(){if((location.hash||"")==="#retours"){history.replaceState(null,"",location.pathname+location.search+"#focus");setTimeout(()=>openSupport(),0);}/* l'onglet Retours est devenu la bulle de support */
   const h=(location.hash||"").slice(1);if(view!=="retours")prevView=view;view=VIEWS.includes(h)?h:"focus";if(view==="retours")renderFeedback();if(view==="reglages")renderSettings();
   for(const v of VIEWS)$("v-"+v).classList.toggle("on",v===view);
   document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===view?"page":"false"));
+  document.body.classList.toggle("en-jardin",view==="jardin");if(view==="jardin"&&!$("jbox").childElementCount)$("jbox").append(el("iframe",{title:"Ton jardin, à composer",src:"jardin.html"+(jaNuit()?"?nuit=1":"")}));
   if(view==="profil")renderProfile();if(view==="boutique")renderShop();if(view==="groupes")renderGroups();if(view==="club")renderData();}
 window.addEventListener("hashchange",()=>{if(captureInvite()){if(canCloud())processInvite();else toast("Connecte-toi dans Réglages pour rejoindre cette session de groupe.");}route();});
 
@@ -2057,6 +2106,8 @@ function renderShop(){const box=$("shop");if(!box)return;
   const head=el("div",{class:"card"},el("div",{class:"shop-head"},
     el("div",{class:"prof-head"},avatar(meKey(),"lg"),el("div",{class:"who"},el("b",{text:"Ton avatar"}),el("small",{text:myDoc.avatar?(myDoc.avatar==="photo"?"Ta photo":(AV_BY[myDoc.avatar]||{}).name||""):"Avatar de base"}),el("a",{class:"link small",href:"#reglages",text:"Mon inventaire"}))),
     el("span",{class:"wallet",title:"Tomates en réserve"},tomatoIcon(18),el("b",{class:"num",text:String(have)}),el("span",{class:"muted small",text:" en réserve"}))));
+  const J=S.rayon||"jardin",seg=el("div",{class:"seg rayons",role:"group","aria-label":"Rayon"},...[["jardin","Jardin"],["avatars","Avatars"]].map(([k,n])=>el("button",{"aria-pressed":String(J===k),onclick:()=>{S.rayon=k;renderShop();},text:n})));
+  if(J==="jardin"){box.replaceChildren(head,seg,...jaRayon(have));return;}
   const sections=Object.entries(AV_TIERS).map(([t,info])=>el("div",{class:"card"},
     el("div",{class:"shop-tier"},el("span",{class:"tier-chip tier-"+t,text:info.label+" · "+info.metal}),el("span",{class:"muted small",text:info.price+" tomates · "+fmtWait(info.price)+" de focus"+(t==="leg"?" · reflet animé":"")})),
     el("div",{class:"shop-grid"},...AVATARS.filter(a=>a.tier===t).map(a=>{const ic=el("span",{class:"av emb","aria-hidden":"true"});ic.append(svg(avSvg(a)));return shopItem(ic,a.name,info.price,a.id,()=>buyAvatar(a));}))));
@@ -2065,7 +2116,34 @@ function renderShop(){const box=$("shop");if(!box)return;
   const extra=el("div",{class:"card"},
     el("div",{class:"shop-tier"},el("span",{class:"tier-chip tier-unique",text:"Unique"}),el("span",{class:"muted small",text:"Ta propre photo · "+PHOTO_PRICE+" tomates, puis changeable gratuitement"})),
     el("div",{class:"shop-grid"},shopItem(photoIcon,"Ta photo",PHOTO_PRICE,"photo",buyPhoto),shopItem(base,"Avatar de base",0,"",()=>equip(""))));
-  box.replaceChildren(head,...sections,extra);}
+  box.replaceChildren(head,seg,...sections,extra);}
+
+/* ---------- jardin ---------- */
+/* Ce qu'on achète : chaque pièce se pose une fois (on peut la déplacer). L'eau s'achète par 10 cases.
+   Les animaux viennent seuls après quelques heures de focus, ou tout de suite avec des tomates. */
+const JA_EL=[["hortrose","Hortensia rose",10],["hortlilas","Hortensia lilas",10],["hortblanc","Hortensia blanc",10],["lupin","Lupin violet",10],["lupinrose","Lupin rose",10],["tournesol","Tournesol",10],["rouge","Buisson rouge",10],["roseau","Roseaux",10],["nenuphar","Nénuphar",10],
+  ["lanterne","Lanterne",10],["banc","Banc",10,"3 cases"],["vasque","Vasque",50],["arche","Arche de roses",50,"3 cases"],["pont","Pont",50,"5 cases, au-dessus de l'eau"],["cabane","Cabane",150,"12 cases"]];
+const JA_AN=[["papillon","Papillons",10,3,"viennent avec des fleurs"],["koi","Carpes koï",50,15,"viennent dans un étang de 4 cases"],["canard","Canard",150,40,"vient sur un étang de 6 cases"]],JA_EAU=10,JA_EAU_BASE=12;
+const JA_DESSIN={papillon:'<svg viewBox="0 0 120 90" width="104"><g stroke="#8A6B3A" stroke-width="2" fill="#E9D9A8"><path d="M60 42C72 8 104 4 100 28c-2 14-22 17-38 18 22-2 34 10 24 22-9 8-22-6-26-18z"/><path d="M60 42C48 8 16 4 20 28c2 14 22 17 38 18-22-2-34 10-24 22 9 8 22-6 26-18z"/></g><ellipse cx="60" cy="46" rx="2.6" ry="16" fill="#3B3128"/></svg>',
+  koi:'<svg viewBox="0 0 130 90" width="112"><ellipse cx="65" cy="50" rx="60" ry="34" fill="#3C7F76"/><g transform="rotate(-8 65 46)"><path d="M92 43c14-12 22-12 28-10-6 6-8 10-8 13 4 4 6 8 8 14-8 0-18-4-28-13z" fill="#E9E2D2" opacity=".85"/><path d="M14 52C30 28 66 24 96 44c-26 22-62 26-82 8z" fill="#E9E2D2"/><ellipse cx="40" cy="42" rx="11" ry="8" fill="#C8552C"/><ellipse cx="68" cy="45" rx="9" ry="7" fill="#C8552C"/></g></svg>',
+  eau:'<svg viewBox="0 0 120 80" width="108"><path d="M60 8 112 36 60 66 8 36z" fill="#4A2F1E" transform="translate(0 8)"/><path d="M60 8 112 36 60 66 8 36z" fill="#3C7F76"/><path d="M60 18 92 36 60 55 28 36z" fill="#2E6963"/><path d="M34 22 86 51M86 22 34 51" stroke="#BFE0D6" stroke-opacity=".35"/></svg>'};
+function jaNuit(){const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function jaDroits(){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60,el={},an={merle:1},msg={};JA_EL.forEach(([k])=>el[k]=A[k]||0);
+  JA_AN.forEach(([k,n,p,hh])=>{an[k]=A[k]||h>=hh?1:0;msg[k]=n+" : ils arrivent seuls après "+hh+" h de focus, ou tout de suite depuis la Boutique";});return{el,an,msg,eau:JA_EAU_BASE+10*(A.eau||0)};}
+function jaEnvoie(){const f=document.querySelector("#jbox iframe");if(f&&f.contentWindow)f.contentWindow.postMessage({type:"jardin-etat",etat:myDoc.jardin||null,droits:jaDroits()},location.origin);}
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const f=document.querySelector("#jbox iframe");if(!f||e.source!==f.contentWindow)return;
+  if(e.data.type==="jardin-pret")jaEnvoie();
+  else if(e.data.type==="jardin-sauve"){const j=e.data.etat;if(!j||!Array.isArray(j.sol)||j.sol.length!==225||!Array.isArray(j.obj)||j.obj.length>225)return;myDoc.jardin=j;persistSoon();}});
+function jaAchete(k,n,p){if(!spend(p))return;const A=myDoc.jardinAchats=myDoc.jardinAchats||{};A[k]=(A[k]||0)+1;persist();toast(n+(JA_AN.some(x=>x[0]===k)?" : direction ton jardin":" : à poser dans ton jardin"));renderShop();renderMeChip();jaEnvoie();}
+function jaRayon(have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
+  const it=(k,n,p,note,img,fini)=>{const a=A[k]||0;const btn=fini?el("button",{class:"btn",disabled:true,text:"Dans ton jardin"}):el("button",{class:"btn",disabled:have<p,"aria-label":"Acheter "+n+" pour "+p+" tomates",onclick:()=>jaAchete(k,n,p)},tomatoIcon(15),el("span",{class:"num",text:String(p)}));
+    return el("div",{class:"shop-item jit"+(fini?" on":"")},el("div",{class:"jimg"},img),el("span",{class:"nm",text:n}),el("span",{class:"hint",text:!fini&&have<p?"il en manque "+(p-have):note+(a&&!fini?" · tu en as "+(k==="eau"?10*a+" de plus":a):"")}),btn);};
+  const im=f=>el("img",{src:"jardin/"+f+".webp",alt:"",loading:"lazy"});
+  return[el("div",{class:"card"},el("div",null,el("h3",{text:"Animaux"}),el("p",{class:"muted small",style:"margin:4px 0 0",text:"Ils viennent seuls quand tu as assez d'heures de focus. Ou tu les invites tout de suite avec tes tomates. Le rouge-gorge est là dès le début."})),
+      el("div",{class:"shop-grid"},...JA_AN.map(([k,n,p,hh,note])=>it(k,n,p,A[k]||h>=hh?note:"ou seul après "+hh+" h de focus",k==="canard"?im("canard"):svg(JA_DESSIN[k]),!!(A[k]||h>=hh))))),
+    el("div",{class:"card"},el("div",null,el("h3",{text:"Pour composer"}),el("p",{class:"muted small",style:"margin:4px 0 0",text:"La pelouse, la terre, les allées, les haies, les marguerites, la lavande, les coquelicots, les buissons, les fougères et les rochers sont gratuits. Chaque pièce achetée se pose une fois, et se déplace quand tu veux."})),
+      el("div",{class:"shop-grid"},it("eau","10 cases d'eau",JA_EAU,"pour agrandir ton étang",svg(JA_DESSIN.eau)),...JA_EL.map(([k,n,p,note])=>it(k,n,p,note||"1 case",im(k)))))];}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{const f=document.querySelector("#jbox iframe");if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());});
 
 /* ---------- boot ---------- */
 async function boot(){
