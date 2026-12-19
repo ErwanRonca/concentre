@@ -327,8 +327,8 @@ button:disabled{cursor:not-allowed}
     <nav class="nav" aria-label="Sections">
       <a href="#focus" data-v="focus">Focus</a>
       <a href="#jardin" data-v="jardin">Jardin</a>
-      <a href="#club" data-v="club">Communauté</a>
       <a href="#groupes" data-v="groupes">Guildes</a>
+      <a href="#club" data-v="club">Communauté</a>
       <a href="#boutique" data-v="boutique">Boutique</a>
       <a href="#profil" data-v="profil">Profil</a>
       <a href="#reglages" data-v="reglages" class="gear" aria-label="Réglages" title="Réglages"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></a>
@@ -761,6 +761,8 @@ button:disabled{cursor:not-allowed}
 .pl3{position:absolute;inset:9.5% 15.5% 13.5% 15.5%}
 .pl3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0s linear .7s;user-select:none}
 .pl3 img.on{opacity:1;transition:opacity .7s}
+.pl3.pop img.on{animation:pl-pop .9s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 80%}
+@keyframes pl-pop{0%{transform:scale(.82) translateY(4%)}55%{transform:scale(1.07)}100%{transform:none}}
 .ring-track{stroke:color-mix(in srgb,var(--herbe) 28%,var(--surface))}
 .ring-fill{stroke:var(--leaf)}.ring-fill.brk{stroke:var(--c-perso)}
 .garden{gap:8px;min-height:64px}.garden .mini{width:44px;height:60px;object-fit:contain;object-position:bottom}
@@ -781,7 +783,25 @@ button:disabled{cursor:not-allowed}
   .arbre-g{flex-direction:column;text-align:center;gap:8px}.arbre-g img{width:min(260px,80%)}.arbre-t{width:100%}
   .jcard{margin-inline:-8px}.jcard iframe{height:calc(100dvh - 150px);min-height:520px}
 }
-@media (prefers-reduced-motion:reduce){.pl3 img,.pl3 img.on{transition:none}}
+.tirage{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(18,23,15,.5);opacity:0;transition:opacity .25s}
+.tirage.ouvert{opacity:1}.tirage.out{opacity:0}
+.tirage-carte{background:var(--surface);border-radius:20px;padding:22px 22px 18px;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:var(--ombre)}
+.tirage-boite{position:relative;width:180px;height:160px;display:grid;place-items:center}
+.sachet{position:absolute;width:86px;height:110px;border-radius:10px 10px 14px 14px;background:linear-gradient(160deg,var(--herbe),var(--leaf));box-shadow:inset 0 -14px 0 rgba(0,0,0,.12),0 0 0 3px color-mix(in srgb,var(--leaf) 30%,transparent);animation:sachet 1.3s ease-in-out forwards}
+.sachet::before{content:"";position:absolute;left:10px;right:10px;top:10px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}
+@keyframes sachet{0%{transform:scale(.6);opacity:0}15%{transform:scale(1);opacity:1}25%,45%,65%{transform:rotate(-7deg)}35%,55%,75%{transform:rotate(7deg)}88%{transform:scale(1.15);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.tirage-obj,.tirage-rien{opacity:0;animation:revele .6s 1.15s cubic-bezier(.3,1.5,.5,1) forwards}
+.tirage-obj img,.tirage-obj svg{max-width:170px;max-height:150px;width:auto;height:auto}
+.tirage-rien{font-weight:700;color:var(--muted)}
+@keyframes revele{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+.tirage-carte.rare .tirage-boite{background:radial-gradient(circle,color-mix(in srgb,#5B8FB9 30%,transparent),transparent 68%)}
+.tirage-carte.epi .tirage-boite{background:radial-gradient(circle,color-mix(in srgb,#C0903F 40%,transparent),transparent 68%)}
+.tirage-nom{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:revele .5s 1.4s forwards}
+.tirage-nom b{font-size:1.15rem}.tier{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.tier.rare{background:#5B8FB922;color:#3F6F97}.tier.epi{background:#C0903F26;color:#94671F}
+.tirage-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.sachet{display:none}.tirage-obj,.tirage-rien,.tirage-nom{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pl3 img,.pl3 img.on{transition:none}.pl3.pop img.on{animation:none}}
 </style>
 <script>
 /* Pont entre l'app et cloud.js (Supabase) : même interface que window.claude.use("db"|"user"). */
@@ -898,7 +918,7 @@ function recordSession(o){
   whenReady(()=>{
     const now=new Date(sess.at),dk=dayKey(now),wk=weekKey(now);const d=clone(myDoc);
     if(d.weekKey!==wk){d.prevWeekKey=d.weekKey;d.prevWeekMin=d.weekMin;d.prevWeekPomos=d.weekPomos;d.weekKey=wk;d.weekMin=0;d.weekPomos=0;d.weekCats={};}
-    let goalHit=false;
+    let goalHit=false,tirage=null;
     if(sess.ok){
       d.tomatoes+=sess.tom;d.xp+=sess.xp;d.totalMin+=sess.min;d.totalPomos+=1;d.weekMin+=sess.min;d.weekPomos+=1;
       d.cats[sess.cat]=(d.cats[sess.cat]||0)+sess.min;d.weekCats[sess.cat]=(d.weekCats[sess.cat]||0)+sess.min;
@@ -908,10 +928,11 @@ function recordSession(o){
       d.bestStreak=Math.max(d.bestStreak,d.streak);d.cleanRun+=1;d.bestClean=Math.max(d.bestClean,d.cleanRun);
       const h=now.getHours();if(h<8&&h>=4)d.early=true;if(h>=22||h<4)d.night=true;
       d.bestDayMin=Math.max(d.bestDayMin,day.m);if(sess.gid)d.groupSessions+=1;
+      {const dr=jaTirage(sess.min);tirage=dr;if(dr.k){sess.trouve=dr.k;const A=d.jardinAchats=d.jardinAchats||{};A[dr.k]=(A[dr.k]||0)+1;}}
     }else{d.withered+=1;d.cleanRun=0;}
     const cut=dayKey(addDays(now,-130));for(const k of Object.keys(d.days))if(k<cut)delete d.days[k];
     d.recent=[sess,...d.recent].slice(0,15);d.focusUntil=0;d.focusLabel="";d.focusGid="";
-    myDoc=d;checkBadges(true);persist();
+    myDoc=d;checkBadges(true);persist();if(tirage){setTimeout(()=>jaRevele(tirage),700);jaEnvoie();}
     if(goalHit)toast("Objectif du jour atteint ("+plural(d.goal,"pomodoro")+")"+(sess.goalBonus?" : +"+plural(GOAL_BONUS.tom,"tomate")+" et +"+GOAL_BONUS.xp+" XP bonus !":" !"));
     renderData();
   });
@@ -956,8 +977,12 @@ function plantInner(p,dead){
   return out;
 }
 /* plant de tomate en images : 7 étapes + fané, fondu entre deux étapes */
-const ETAPES=[0,.1,.24,.4,.6,.8,1];
-function pousse3d(p,dead){const b=$("pl3");if(!b)return;if(!b.childElementCount)for(let i=0;i<8;i++)b.append(el("img",{src:"plante/s"+i+".webp",alt:"",draggable:"false"}));let i=7;if(!dead){i=0;ETAPES.forEach((t,j)=>{if(p>=t)i=j;});}[...b.children].forEach((m,j)=>m.classList.toggle("on",j===i));}
+/* graine au repos ; dès le lancement elle germe, puis 7 étapes ; chaque nouvelle étape rebondit */
+const PL_IMGS=["s0","g","s1","m","s2","s3","s4","s5","s6","s7"],PL_SEUILS=[[0,1],[.07,2],[.16,3],[.3,4],[.45,5],[.62,6],[.8,7],[.95,8]];let plStade=-1;
+function pousse3d(p,dead){const b=$("pl3");if(!b)return;if(!b.childElementCount)PL_IMGS.forEach(n=>b.append(el("img",{src:"plante/"+n+".webp",alt:"",draggable:"false"})));
+  let i=0;if(dead)i=9;else if(T.phase==="focus"){i=1;PL_SEUILS.forEach(([t,j])=>{if(p>=t)i=j;});}else if(p>=1)i=8;
+  if(i!==plStade){if(plStade>=0&&i<9&&i>plStade){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");}plStade=i;}
+  [...b.children].forEach((m,j)=>m.classList.toggle("on",j===i));}
 function miniPlant(ok,title){return el("img",{class:"mini",src:"plante/"+(ok?"ok":"ko")+".webp",alt:title,title,width:44,height:60});}
 
 /* ---------- timer ---------- */
@@ -1034,7 +1059,7 @@ function renderTimer(full){
   else if(T.phase==="done"){p=1;ring=1;}
   else if(T.phase==="withered"){p=.6;dead=true;ring=1;ringCls=" dead";}
   const sec=Math.max(0,Math.ceil(time/1000));$("time").textContent=pad(Math.floor(sec/60))+":"+pad(sec%60);
-  const key=(dead?"d":"")+Math.round(p*200)+"|"+Math.round(ring*600)+ringCls;
+  const key=T.phase+(dead?"d":"")+Math.round(p*200)+"|"+Math.round(ring*600)+ringCls;
   if(key!==lastPlantKey){lastPlantKey=key;
     $("ring").innerHTML=`<circle cx="150" cy="150" r="138" stroke-width="8" class="ring-track"/><circle cx="150" cy="150" r="138" stroke-width="8" class="ring-fill${ringCls}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,ring)))).toFixed(1)}" transform="rotate(-90 150 150)"/>`;pousse3d(p,dead);}
   if(!full)return;
@@ -2122,7 +2147,8 @@ function renderShop(){const box=$("shop");if(!box)return;
 /* Ce qu'on achète : chaque pièce se pose une fois (on peut la déplacer). L'eau s'achète par 10 cases.
    Les animaux viennent seuls après quelques heures de focus, ou tout de suite avec des tomates. */
 const JA_EL=[["hortrose","Hortensia rose",10],["hortlilas","Hortensia lilas",10],["hortblanc","Hortensia blanc",10],["lupin","Lupin violet",10],["lupinrose","Lupin rose",10],["tournesol","Tournesol",10],["rouge","Buisson rouge",10],["roseau","Roseaux",10],["nenuphar","Nénuphar",10],
-  ["lanterne","Lanterne",10],["banc","Banc",10,"3 cases"],["vasque","Vasque",50],["arche","Arche de roses",50,"3 cases"],["pont","Pont",50,"5 cases, au-dessus de l'eau"],["cabane","Cabane",150,"12 cases"]];
+  ["lanterne","Lanterne",10],["banc","Banc",10,"3 cases"],["vasque","Vasque",50],["arche","Arche de roses",50,"3 cases"],["pont","Pont",50,"5 cases, au-dessus de l'eau"],["cabane","Cabane",150,"12 cases"],
+  ["livres","Pile de livres",10],["sablier","Sablier",50],["tableau","Tableau de croissance",50],["cafe","Table de café",50,"4 cases"],["trophee","Trophée",150],["bureau","Bureau et ordinateur",150,"6 cases"]];
 const JA_AN=[["papillon","Papillons",10,3,"viennent avec des fleurs"],["koi","Carpes koï",50,15,"viennent dans un étang de 4 cases"],["canard","Canard",150,40,"vient sur un étang de 6 cases"]],JA_EAU=10,JA_EAU_BASE=12;
 const JA_DESSIN={papillon:'<svg viewBox="0 0 120 90" width="104"><g stroke="#8A6B3A" stroke-width="2" fill="#E9D9A8"><path d="M60 42C72 8 104 4 100 28c-2 14-22 17-38 18 22-2 34 10 24 22-9 8-22-6-26-18z"/><path d="M60 42C48 8 16 4 20 28c2 14 22 17 38 18-22-2-34 10-24 22 9 8 22-6 26-18z"/></g><ellipse cx="60" cy="46" rx="2.6" ry="16" fill="#3B3128"/></svg>',
   koi:'<svg viewBox="0 0 130 90" width="112"><ellipse cx="65" cy="50" rx="60" ry="34" fill="#3C7F76"/><g transform="rotate(-8 65 46)"><path d="M92 43c14-12 22-12 28-10-6 6-8 10-8 13 4 4 6 8 8 14-8 0-18-4-28-13z" fill="#E9E2D2" opacity=".85"/><path d="M14 52C30 28 66 24 96 44c-26 22-62 26-82 8z" fill="#E9E2D2"/><ellipse cx="40" cy="42" rx="11" ry="8" fill="#C8552C"/><ellipse cx="68" cy="45" rx="9" ry="7" fill="#C8552C"/></g></svg>',
@@ -2143,6 +2169,21 @@ function jaRayon(have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
       el("div",{class:"shop-grid"},...JA_AN.map(([k,n,p,hh,note])=>it(k,n,p,A[k]||h>=hh?note:"ou seul après "+hh+" h de focus",k==="canard"?im("canard"):svg(JA_DESSIN[k]),!!(A[k]||h>=hh))))),
     el("div",{class:"card"},el("div",null,el("h3",{text:"Pour composer"}),el("p",{class:"muted small",style:"margin:4px 0 0",text:"La pelouse, la terre, les allées, les haies, les marguerites, la lavande, les coquelicots, les buissons, les fougères et les rochers sont gratuits. Chaque pièce achetée se pose une fois, et se déplace quand tu veux."})),
       el("div",{class:"shop-grid"},it("eau","10 cases d'eau",JA_EAU,"pour agrandir ton étang",svg(JA_DESSIN.eau)),...JA_EL.map(([k,n,p,note])=>it(k,n,p,note||"1 case",im(k)))))];}
+/* Tirage à la fin de chaque focus réussi : une chance de trouver une pièce pour le jardin.
+   Plus le focus est long, plus la chance monte (25 min : 40 %, 45 min : 60 %, 60 min et plus : 70 %). Les pièces chères sont plus rares. */
+const JA_RARE={10:["Commun",10,"com"],50:["Rare",4,"rare"],150:["Épique",1,"epi"]};
+function jaChance(min){return Math.max(0,Math.min(.7,.15+min*.01));}
+function jaTirage(min){const c=jaChance(min);if(Math.random()>=c)return{c};const L=[["eau","10 cases d'eau",JA_EAU],...JA_EL];let t=L.reduce((a,x)=>a+JA_RARE[x[2]][1],0),r=Math.random()*t;for(const x of L){r-=JA_RARE[x[2]][1];if(r<0)return{c,k:x[0],n:x[1],p:x[2]};}return{c};}
+function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",img=dr.k?(dr.k==="eau"?svg(JA_DESSIN.eau):el("img",{src:"jardin/"+dr.k+".webp",alt:""})):null,ra=dr.k?JA_RARE[dr.p]:null;
+  const fin=()=>{w.classList.add("out");setTimeout(()=>w.remove(),300);};
+  const w=el("div",{class:"tirage",role:"dialog","aria-modal":"true","aria-label":"Tirage de fin de focus"},el("div",{class:"tirage-carte"+(ra?" "+ra[2]:"")},
+    el("div",{class:"eyebrow",text:"Fin du focus · tirage"}),
+    el("div",{class:"tirage-boite"},el("div",{class:"sachet","aria-hidden":"true"}),img?el("div",{class:"tirage-obj"},img):el("div",{class:"tirage-rien",text:"Rien cette fois"})),
+    dr.k?el("div",{class:"tirage-nom"},el("span",{class:"tier "+ra[2],text:ra[0]}),el("b",{text:dr.n})):null,
+    el("p",{class:"muted small",style:"margin:0",text:"Chance de trouver un objet sur ce focus : "+pc+". Plus le focus est long, plus elle monte."}),
+    el("div",{class:"tirage-act"},dr.k?el("button",{class:"btn green",onclick:()=>{fin();location.hash="#jardin";},text:"Le poser dans mon jardin"}):null,el("button",{class:"btn",onclick:fin,text:dr.k?"Plus tard":"OK"}))));
+  w.addEventListener("click",e=>{if(e.target===w)fin();});document.body.append(w);setTimeout(()=>w.classList.add("ouvert"),30);}
+
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{const f=document.querySelector("#jbox iframe");if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());});
 
 /* ---------- boot ---------- */
