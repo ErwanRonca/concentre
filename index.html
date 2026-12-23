@@ -760,10 +760,7 @@ button:disabled{cursor:not-allowed}
 .ringbox{position:relative;width:min(300px,100%);aspect-ratio:1;flex:none}
 .stage .ringbox svg.ring{position:absolute;inset:0;width:100%;height:100%}
 .pl3{position:absolute;inset:9.5% 15.5% 13.5% 15.5%}
-.pl3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 0s linear .7s;user-select:none}
-.pl3 img.on{opacity:1;transition:opacity .7s}
-.pl3.pop img.on{animation:pl-pop .9s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 80%}
-@keyframes pl-pop{0%{transform:scale(.82) translateY(4%)}55%{transform:scale(1.07)}100%{transform:none}}
+.pl3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none}
 .ring-track{stroke:color-mix(in srgb,var(--herbe) 28%,var(--surface))}
 .ring-fill{stroke:var(--leaf)}.ring-fill.brk{stroke:var(--c-perso)}
 .garden{gap:8px;min-height:64px}.garden .mini{width:44px;height:60px;object-fit:contain;object-position:bottom}
@@ -784,26 +781,23 @@ button:disabled{cursor:not-allowed}
   .arbre-g{flex-direction:column;text-align:center;gap:8px}.arbre-g img{width:min(260px,80%)}.arbre-t{width:100%}
   .jcard{margin-inline:-8px}.jcard iframe{height:calc(100dvh - 150px);min-height:520px}
 }
-.tirage{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(18,23,15,.5);opacity:0;transition:opacity .25s}
+:root{--ti-rare:#3F6F97;--ti-epi:#7F5715}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ti-rare:#9CC3E6;--ti-epi:#E5BE74}}:root[data-theme="dark"]{--ti-rare:#9CC3E6;--ti-epi:#E5BE74}
+.tirage{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(18,23,15,.5);opacity:0;transition:opacity .25s;overflow:auto}
 .tirage.ouvert{opacity:1}.tirage.out{opacity:0}
-.tirage-carte{background:var(--surface);border-radius:20px;padding:22px 22px 18px;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:var(--ombre)}
-.tirage-boite{position:relative;width:180px;height:160px;display:grid;place-items:center}
-.sachet{position:absolute;width:86px;height:110px;border-radius:10px 10px 14px 14px;background:linear-gradient(160deg,var(--herbe),var(--leaf));box-shadow:inset 0 -14px 0 rgba(0,0,0,.12),0 0 0 3px color-mix(in srgb,var(--leaf) 30%,transparent);animation:sachet 1.3s ease-in-out forwards}
-.sachet::before{content:"";position:absolute;left:10px;right:10px;top:10px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}
-@keyframes sachet{0%{transform:scale(.6);opacity:0}15%{transform:scale(1);opacity:1}25%,45%,65%{transform:rotate(-7deg)}35%,55%,75%{transform:rotate(7deg)}88%{transform:scale(1.15);opacity:1}100%{transform:scale(1.5);opacity:0}}
-.tirage-obj,.tirage-rien{opacity:0;animation:revele .6s 1.15s cubic-bezier(.3,1.5,.5,1) forwards}
-.tirage-obj img,.tirage-obj svg{max-width:170px;max-height:150px;width:auto;height:auto}
-.tirage-rien{font-weight:700;color:var(--muted)}
-@keyframes revele{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
-.tirage-carte.rare .tirage-boite{background:radial-gradient(circle,color-mix(in srgb,#5B8FB9 30%,transparent),transparent 68%)}
-.tirage-carte.epi .tirage-boite{background:radial-gradient(circle,color-mix(in srgb,#C0903F 40%,transparent),transparent 68%)}
-.tirage-nom{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:revele .5s 1.4s forwards}
-.tirage-nom b{font-size:1.15rem}.tier{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
-.tier.rare{background:#5B8FB922;color:#3F6F97}.tier.epi{background:#C0903F26;color:#94671F}
+.tirage-carte{box-sizing:border-box;background:var(--surface);border-radius:20px;padding:22px 22px 18px;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:var(--ombre)}
+.tirage-scene{display:block;width:100%;aspect-ratio:.984/.875}
+.tirage-nom{display:flex;flex-direction:column;align-items:center;gap:4px}.tirage-nom b{font:700 1.35rem/1.25 "Bricolage Grotesque","Segoe UI",sans-serif}
+.tier{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.tier.rare{background:#5B8FB926;color:var(--ti-rare)}.tier.epi{background:#C0903F2B;color:var(--ti-epi)}
 .tirage-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-@media (prefers-reduced-motion:reduce){.sachet{display:none}.tirage-obj,.tirage-rien,.tirage-nom{animation:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.pl3 img,.pl3 img.on{transition:none}.pl3.pop img.on{animation:none}}
+.tirage-suite{visibility:hidden;opacity:0;transform:translateY(8px)}
+.tirage-carte.dit .tirage-suite{visibility:visible;opacity:1;transform:none;transition:opacity .28s,transform .42s cubic-bezier(.2,.9,.3,1)}
+.tirage-carte.dit .tirage-act{transition-delay:.12s}
+@media (prefers-reduced-motion:reduce){.tirage,.tirage-carte.dit .tirage-suite{transition:none}}
+@media (prefers-reduced-motion:reduce){}
 </style>
+<script src="plante/plant.js"></script>
+<script src="tirage/tirage.js"></script>
 <script>
 /* Pont entre l'app et cloud.js (Supabase) : même interface que window.claude.use("db"|"user"). */
 window.__pousseCloud=new Promise(r=>{window.__pousseCloudReady=r;});
@@ -933,7 +927,7 @@ function recordSession(o){
     }else{d.withered+=1;d.cleanRun=0;}
     const cut=dayKey(addDays(now,-130));for(const k of Object.keys(d.days))if(k<cut)delete d.days[k];
     d.recent=[sess,...d.recent].slice(0,15);d.focusUntil=0;d.focusLabel="";d.focusGid="";
-    myDoc=d;checkBadges(true);persist();if(tirage){setTimeout(()=>jaRevele(tirage),700);jaEnvoie();}
+    myDoc=d;checkBadges(true);persist();if(tirage){jaRevele(tirage);jaEnvoie();}
     if(goalHit)toast("Objectif du jour atteint ("+plural(d.goal,"pomodoro")+")"+(sess.goalBonus?" : +"+plural(GOAL_BONUS.tom,"tomate")+" et +"+GOAL_BONUS.xp+" XP bonus !":" !"));
     renderData();
   });
@@ -977,13 +971,8 @@ function plantInner(p,dead){
   out+=`<ellipse cx="100" cy="170" rx="40" ry="6" class="pl-soil"/><path d="M62 172h76l-9 38h-58z" class="pl-pot"/><rect x="56" y="164" width="88" height="12" rx="3" class="pl-rim"/>`;
   return out;
 }
-/* plant de tomate en images : 7 étapes + fané, fondu entre deux étapes */
-/* graine au repos ; dès le lancement elle germe, puis 7 étapes ; chaque nouvelle étape rebondit */
-const PL_IMGS=["s0","g","s1","m","s2","s3","s4","s5","s6","s7"],PL_SEUILS=[[0,1],[.07,2],[.16,3],[.3,4],[.45,5],[.62,6],[.8,7],[.95,8]];let plStade=-1;
-function pousse3d(p,dead){const b=$("pl3");if(!b)return;if(!b.childElementCount)PL_IMGS.forEach(n=>b.append(el("img",{src:"plante/"+n+".webp",alt:"",draggable:"false"})));
-  let i=0;if(dead)i=9;else if(T.phase==="focus"){i=1;PL_SEUILS.forEach(([t,j])=>{if(p>=t)i=j;});}else if(p>=1)i=8;
-  if(i!==plStade){if(plStade>=0&&i<9&&i>plStade){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");}plStade=i;}
-  [...b.children].forEach((m,j)=>m.classList.toggle("on",j===i));}
+/* plant du minuteur : voir plante/plant.js */
+function pousse3d(p,dead){const b=$("pl3");if(b&&window.Plant)Plant.montre(b,T.phase,p,dead);}
 function miniPlant(ok,title){return el("img",{class:"mini",src:"plante/"+(ok?"ok":"ko")+".webp",alt:title,title,width:44,height:60});}
 
 /* ---------- timer ---------- */
@@ -2175,15 +2164,27 @@ function jaRayon(have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
 const JA_RARE={10:["Commun",10,"com"],50:["Rare",4,"rare"],150:["Épique",1,"epi"]};
 function jaChance(min){return Math.max(0,Math.min(.7,.15+min*.01));}
 function jaTirage(min){const c=jaChance(min);if(Math.random()>=c)return{c};const L=[["eau","10 cases d'eau",JA_EAU],...JA_EL];let t=L.reduce((a,x)=>a+JA_RARE[x[2]][1],0),r=Math.random()*t;for(const x of L){r-=JA_RARE[x[2]][1];if(r<0)return{c,k:x[0],n:x[1],p:x[2]};}return{c};}
-function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",img=dr.k?(dr.k==="eau"?svg(JA_DESSIN.eau):el("img",{src:"jardin/"+dr.k+".webp",alt:""})):null,ra=dr.k?JA_RARE[dr.p]:null;
-  const fin=()=>{w.classList.add("out");setTimeout(()=>w.remove(),300);};
-  const w=el("div",{class:"tirage",role:"dialog","aria-modal":"true","aria-label":"Tirage de fin de focus"},el("div",{class:"tirage-carte"+(ra?" "+ra[2]:"")},
-    el("div",{class:"eyebrow",text:"Fin du focus · tirage"}),
-    el("div",{class:"tirage-boite"},el("div",{class:"sachet","aria-hidden":"true"}),img?el("div",{class:"tirage-obj"},img):el("div",{class:"tirage-rien",text:"Rien cette fois"})),
-    dr.k?el("div",{class:"tirage-nom"},el("span",{class:"tier "+ra[2],text:ra[0]}),el("b",{text:dr.n})):null,
-    el("p",{class:"muted small",style:"margin:0",text:"Chance de trouver un objet sur ce focus : "+pc+". Plus le focus est long, plus elle monte."}),
-    el("div",{class:"tirage-act"},dr.k?el("button",{class:"btn green",onclick:()=>{fin();location.hash="#jardin";},text:"Le poser dans mon jardin"}):null,el("button",{class:"btn",onclick:fin,text:dr.k?"Plus tard":"OK"}))));
-  w.addEventListener("click",e=>{if(e.target===w)fin();});document.body.append(w);setTimeout(()=>w.classList.add("ouvert"),30);}
+async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[dr.p]:null,ti=ra?ra[2]:"rien",fixe=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  /* les images de la carte se chargent pendant que le plant se referme en bourgeon */
+  const lot=["fond.webp","cocon-"+ti+".webp","cocon-"+ti+".json",...(dr.k?[dr.k+".webp",dr.k+"-ombre.webp",dr.k+".json"]:[])],charge=Promise.all(lot.map(u=>fetch("tirage/"+u).then(r=>r.blob()))).catch(()=>{});
+  const suite=await Plant.bourgeon();
+  let A=null;const scene=el("canvas",{class:"tirage-scene","aria-hidden":"true"});
+  const fin=()=>{if(A)A.fin();removeEventListener("keydown",ech);Plant.replante();w.classList.add("out");setTimeout(()=>w.remove(),300);},ech=e=>{if(e.key==="Escape")fin();};
+  const carte=el("div",{class:"tirage-carte",tabindex:"-1"},
+    el("div",{class:"eyebrow",text:"Fin du focus · tirage"}),scene,
+    el("div",{class:"tirage-nom tirage-suite","aria-live":"polite"},ra?el("span",{class:"tier "+ti,text:ra[0]}):null,el("b",{text:dr.k?dr.n:"Rien cette fois"})),
+    el("p",{class:"muted small tirage-suite",style:"margin:0",text:"Chance de trouver un objet sur ce focus : "+pc+". Plus le focus est long, plus elle monte."}),
+    el("div",{class:"tirage-act tirage-suite"},dr.k?el("button",{class:"btn green",onclick:()=>{fin();location.hash="#jardin";},text:"Le poser dans mon jardin"}):null,el("button",{class:"btn",onclick:fin,text:dr.k?"Plus tard":"OK"})));
+  const w=el("div",{class:"tirage",role:"dialog","aria-modal":"true","aria-label":"Tirage de fin de focus"},carte),dit=()=>carte.classList.add("dit");
+  /* toucher la carte pendant l'animation montre tout de suite la fin */
+  w.addEventListener("click",e=>{if(e.target===w)fin();else if(A&&!e.target.closest("button"))A.fin();});
+  await Promise.race([charge,new Promise(r=>setTimeout(r,6000))]);
+  document.body.append(w);addEventListener("keydown",ech);carte.focus({preventScroll:true});
+  try{A=await tirageAnim(scene,{ti,objet:dr.k||null,base:"tirage/",fixe,surTexte:dit,debut:suite?.42:0,retard:suite?.45:0});
+    if(suite){const s=Plant.socle(),r=scene.getBoundingClientRect(),c=r.width/.984,z=s.l/(.976*c);scene.style.transformOrigin="0 0";
+      scene.animate([{transform:`translate(${s.x-r.left-.492*c*z}px,${s.y-r.top-.55*c*z}px) scale(${z})`},{transform:"none"}],{duration:560,easing:"cubic-bezier(.3,.1,.2,1)"});}
+  }catch(e){if(dr.k&&dr.k!=="eau")scene.replaceWith(el("img",{src:"jardin/"+dr.k+".webp",alt:"",style:"max-width:170px;max-height:150px"}));else scene.remove();dit();}
+  w.classList.add("ouvert");setTimeout(()=>Plant.replante(),700);}
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{const f=document.querySelector("#jbox iframe");if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());});
 
