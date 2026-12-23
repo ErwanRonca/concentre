@@ -178,7 +178,7 @@ function loginScreen(sb, notice) {
     wrap.className = "login";
     wrap.innerHTML = `
       <form class="login-card" novalidate>
-        <div class="login-mark" aria-hidden="true">🍅</div>
+        <div class="login-mark" aria-hidden="true"><svg width="76" height="76" viewBox="0 0 64 64" aria-hidden="true"><path class="lg-r" d="M32 28.5C36 26 41 25.5 45.5 26.5 53 28.2 57 34.5 57 41.5 57 53 47 61 32 61S7 53 7 41.5C7 34.5 11 28.2 18.5 26.5 23 25.5 28 26 32 28.5Z"/><path class="lg-r2" d="M57 41.5C57 53 47 61 32 61 25 61 19 59.2 14.6 56.3 34 58 48 48 49.5 27.8 54.5 30.3 57 35.6 57 41.5Z"/><path class="lg-t" d="M32 35V28.5" fill="none" stroke-width="4.6" stroke-linecap="round"/><g transform="translate(3.2 1) scale(.9)"><path class="lg-f1" d="M32 30C32 16 22 9 5 9 5 22 16 31 32 30Z"/><path class="lg-f2" d="M5 9C22 9 32 16 32 30 27 19 17 12 5 9Z"/><path class="lg-f3" d="M32 30C30 14 40 3 59 3 59 18 48 30 32 30Z"/><path class="lg-f4" d="M59 3C59 18 48 30 32 30 37 18 46 9 59 3Z"/></g></svg></div>
         <h1>Concentré</h1>
         <p class="login-intro">Le pomodoro en équipe : reste concentré·e, fais pousser ta plante et récolte des tomates avec tes amis.</p>
         ${hasInvite() ? `<p class="login-invite">Un ami t'invite à une session de groupe : crée ton compte (ou connecte-toi) pour le rejoindre.</p>` : ""}

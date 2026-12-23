@@ -14,7 +14,7 @@
 <title>Concentré</title>
 <meta name="description" content="Le pomodoro en équipe : reste concentré·e, fais pousser ta plante, récolte des tomates et grimpe au classement avec tes amis.">
 <meta name="apple-mobile-web-app-title" content="Concentré">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath fill=%22%23D8462D%22 d=%22M32 28.5C36 26 41 25.5 45.5 26.5 53 28.2 57 34.5 57 41.5 57 53 47 61 32 61S7 53 7 41.5C7 34.5 11 28.2 18.5 26.5 23 25.5 28 26 32 28.5Z%22/%3E%3Cpath fill=%22%23B93722%22 d=%22M57 41.5C57 53 47 61 32 61 25 61 19 59.2 14.6 56.3 34 58 48 48 49.5 27.8 54.5 30.3 57 35.6 57 41.5Z%22/%3E%3Cpath stroke=%22%234F8A54%22 d=%22M32 35V28.5%22 fill=%22none%22 stroke-width=%224.6%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate(3.2 1) scale(.9)%22%3E%3Cpath fill=%22%234F8A54%22 d=%22M32 30C32 16 22 9 5 9 5 22 16 31 32 30Z%22/%3E%3Cpath fill=%22%236BA468%22 d=%22M5 9C22 9 32 16 32 30 27 19 17 12 5 9Z%22/%3E%3Cpath fill=%22%2386B06C%22 d=%22M32 30C30 14 40 3 59 3 59 18 48 30 32 30Z%22/%3E%3Cpath fill=%22%236B9A55%22 d=%22M59 3C59 18 48 30 32 30 37 18 46 9 59 3Z%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -59,6 +59,7 @@ button:disabled{cursor:not-allowed}
 
 /* top bar */
 .top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+/*logo*/:root{--lg-f1:#3B6B43;--lg-f2:#5B8E57;--lg-f3:#86B06C;--lg-f4:#6B9A55;--lg-r:#C93A22;--lg-r2:#AE2E1A}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lg-f1:#4F8A54;--lg-f2:#6BA468;--lg-f3:#A5CC85;--lg-f4:#86B06C;--lg-r:#E8583C;--lg-r2:#C9452C}}:root[data-theme="dark"]{--lg-f1:#4F8A54;--lg-f2:#6BA468;--lg-f3:#A5CC85;--lg-f4:#86B06C;--lg-r:#E8583C;--lg-r2:#C9452C}.lg-f1{fill:var(--lg-f1)}.lg-f2{fill:var(--lg-f2)}.lg-f3{fill:var(--lg-f3)}.lg-f4{fill:var(--lg-f4)}.lg-r{fill:var(--lg-r)}.lg-r2{fill:var(--lg-r2)}.lg-t{stroke:var(--lg-f1)}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
 .brand b{font-family:var(--f-display);font-weight:800;font-size:1.6rem;letter-spacing:-.03em}
 .nav{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-left:auto;flex-wrap:wrap}
@@ -321,7 +322,7 @@ button:disabled{cursor:not-allowed}
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#focus" aria-label="Concentré, accueil">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M16 16C16 9 11 5 4 5c0 7 5 11 12 11Z" class="pl-leaf"/><path d="M16 13c0-5 4-9 11-9 0 6-4 9-11 9Z" class="pl-leaf2"/><circle cx="16" cy="25" r="5" class="pl-fruit"/></svg>
+      <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path class="lg-r" d="M32 28.5C36 26 41 25.5 45.5 26.5 53 28.2 57 34.5 57 41.5 57 53 47 61 32 61S7 53 7 41.5C7 34.5 11 28.2 18.5 26.5 23 25.5 28 26 32 28.5Z"/><path class="lg-r2" d="M57 41.5C57 53 47 61 32 61 25 61 19 59.2 14.6 56.3 34 58 48 48 49.5 27.8 54.5 30.3 57 35.6 57 41.5Z"/><path class="lg-t" d="M32 35V28.5" fill="none" stroke-width="4.6" stroke-linecap="round"/><g transform="translate(3.2 1) scale(.9)"><path class="lg-f1" d="M32 30C32 16 22 9 5 9 5 22 16 31 32 30Z"/><path class="lg-f2" d="M5 9C22 9 32 16 32 30 27 19 17 12 5 9Z"/><path class="lg-f3" d="M32 30C30 14 40 3 59 3 59 18 48 30 32 30Z"/><path class="lg-f4" d="M59 3C59 18 48 30 32 30 37 18 46 9 59 3Z"/></g></svg>
       <b>Concentré</b>
     </a>
     <nav class="nav" aria-label="Sections">
