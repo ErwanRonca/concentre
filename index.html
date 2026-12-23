@@ -465,7 +465,7 @@ button:disabled{cursor:not-allowed}
 
   <!-- PROFIL -->
   <section class="view" id="v-profil">
-    <div class="side" id="profile"></div>
+    <div class="side"><div class="side" id="profile"></div><div class="card pjardin" id="pjardin" hidden></div><div class="side" id="profile-suite"></div></div>
   </section>
 
   <!-- BOUTIQUE -->
@@ -764,6 +764,7 @@ button:disabled{cursor:not-allowed}
 .ring-track{stroke:color-mix(in srgb,var(--herbe) 28%,var(--surface))}
 .ring-fill{stroke:var(--leaf)}.ring-fill.brk{stroke:var(--c-perso)}
 .garden{gap:8px;min-height:64px}.garden .mini{width:44px;height:60px;object-fit:contain;object-position:bottom}
+#profile-suite:empty{display:none}.pj-cadre{position:relative;aspect-ratio:7/5;max-height:480px;width:100%}.pj-cadre iframe{display:block;width:100%;height:100%;border:0}.pj-cadre.attente iframe{visibility:hidden}.pj-etat{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center}.pj-etat[hidden]{display:none}
 .jcard{padding:0;overflow:hidden}.jcard iframe{display:block;width:100%;border:0;height:max(560px,calc(100dvh - 130px))}
 .en-jardin .wrap{padding-bottom:16px}.en-jardin .sup-btn,.en-jardin .account-btn{display:none}
 
@@ -1614,16 +1615,23 @@ function catBlock(title,cats){
     tot?el("div",{class:"catlist"},...CATS.map(c=>el("div",{class:"cat-"+c.id},el("span",{text:c.name}),el("span",{class:"num muted",text:fmtMin(cats[c.id]||0)})))):null);
 }
 function renderProfile(){
-  const box=$("profile");const id=S.profileId&&S.members[S.profileId]?S.profileId:meKey();const mine=isMe(id);const d=mine?myDoc:S.members[id];
+  const box=$("profile"),suite=$("profile-suite");
+  /* joueur demandé mais fiche absente : on le dit, au lieu d'afficher mon profil à sa place */
+  if(S.profileId&&!isMe(S.profileId)&&!S.members[S.profileId]){const att=S.status==="loading"||S.status==="slow",err=S.status==="error";jardinDe(null);suite.replaceChildren();
+    box.replaceChildren(el("div",{class:"card"},el("button",{class:"link",style:"align-self:flex-start",onclick:()=>{S.profileId=null;renderProfile();},text:"← Revenir à mon profil"}),el("b",{text:nameOf(S.profileId)}),
+      el("p",{class:"empty",text:att?"Chargement du profil…":err?"Impossible de charger ce profil : vérifie ta connexion.":"Ce joueur n'a pas encore de profil ni de jardin."}),err?el("button",{class:"btn",style:"align-self:flex-start",onclick:()=>location.reload(),text:"Recharger la page"}):null));return;}
+  const id=S.profileId&&S.members[S.profileId]?S.profileId:meKey();const mine=isMe(id);const d=mine?myDoc:S.members[id];
   const ctx={kudosRecv:kudosRecv(id)};const lv=level(d.xp);const total=d.totalPomos+d.withered;const rate=total?Math.round(d.totalPomos/total*100)+" %":"–";
   const back=mine?null:el("button",{class:"link",style:"align-self:flex-start",onclick:()=>{S.profileId=null;renderProfile();},text:"← Revenir à mon profil"});
+  /* chez un autre joueur, le jardin passe avant les chiffres */
+  const tuiles=el("div",{class:"tiles"},...[[d.totalPomos,"pomodoros terminés"],[fmtMin(d.totalMin),"de focus au total"],[streakNow(d)+" j","série actuelle"],[d.bestStreak+" j","meilleure série"],[d.goalDays,"jours objectif atteint"],[rate,"taux de réussite"]]
+      .map(([v,k])=>el("div",{class:"tile"},el("span",{class:"v",text:String(v)}),el("span",{class:"k",text:k}))));
   const head=el("div",{class:"card"},back,
     el("div",{class:"prof-head"},avatar(id,"lg"),el("div",{class:"who",style:"flex:1;min-width:0"},(()=>{const b=el("b",{text:nameOf(id)});if(id===championId())b.append(svg(CROWN));return b;})(),el("small",{text:"Niveau "+lv.L+" · "+lv.name+" · objectif "+plural(d.goal,"pomodoro")+" par jour"})),
       el("span",{class:"wallet",title:"Tomates en réserve"},tomatoIcon(18),el("b",{class:"num",text:String(d.tomatoes)}),el("span",{class:"muted small",text:" en réserve"})),
       el("div",{class:"metric"},el("span",{class:"num",text:lv.into+" / "+lv.need+" XP"}),el("small",{text:"1 min de focus = 1 XP, bonus en groupe"}))),
     el("div",{class:"bar xp"},el("i",{style:"width:"+Math.round(lv.into/lv.need*100)+"%"})),
-    el("div",{class:"tiles"},...[[d.totalPomos,"pomodoros terminés"],[fmtMin(d.totalMin),"de focus au total"],[streakNow(d)+" j","série actuelle"],[d.bestStreak+" j","meilleure série"],[d.goalDays,"jours objectif atteint"],[rate,"taux de réussite"]]
-      .map(([v,k])=>el("div",{class:"tile"},el("span",{class:"v",text:String(v)}),el("span",{class:"k",text:k})))));
+    mine?tuiles:null);
   // weekly recap
   const w=weekOf(d),lw=lastWeekOf(d);const dl=lw.min?Math.round((w.min-lw.min)/lw.min*100):null;
   const recap=el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Récap de la semaine"}),el("span",{class:"eyebrow",text:weekLabel(weekKey(new Date()))})),
@@ -1651,7 +1659,7 @@ function renderProfile(){
     el("p",{class:"muted small",style:"margin:0",text:"Chaque nouveau badge rapporte : bronze +"+BADGE_BONUS[1].tom+" tomates et +"+BADGE_BONUS[1].xp+" XP · argent +"+BADGE_BONUS[2].tom+" et +"+BADGE_BONUS[2].xp+" XP · or +"+BADGE_BONUS[3].tom+" et +"+BADGE_BONUS[3].xp+" XP · badges spéciaux +"+BADGE_BONUS[0].tom+" et +"+BADGE_BONUS[0].xp+" XP."}),
     el("p",{class:"muted small",style:"margin:0",text:"Chaque famille a trois paliers : bronze, argent, or. Les badges débloqués apparaissent dans le fil de la communauté."}),
     el("div",{},...fams),el("b",{text:"Badges spéciaux"}),specials);
-  box.replaceChildren(head,recap,two,cats,badges);
+  box.replaceChildren(head);suite.replaceChildren(...(mine?[]:[el("div",{class:"card"},el("h3",{text:"Ses chiffres"}),tuiles)]),recap,two,cats,badges);jardinDe(mine?null:id);
 }
 function renderData(){
   syncMusic();renderMusicCtl();if(view==="boutique")renderShop();if(view==="reglages"){renderInventory();renderAmbStats();}updateGuildDot();renderMeChip();renderGoal();renderGarden();renderLive();renderGSessions();renderChallenge($("challenge-a"));renderChallenge($("challenge-b"));
@@ -2150,6 +2158,25 @@ function jaEnvoie(){const f=document.querySelector("#jbox iframe");if(f&&f.conte
 addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const f=document.querySelector("#jbox iframe");if(!f||e.source!==f.contentWindow)return;
   if(e.data.type==="jardin-pret")jaEnvoie();
   else if(e.data.type==="jardin-sauve"){const j=e.data.etat;if(!j||!Array.isArray(j.sol)||j.sol.length!==225||!Array.isArray(j.obj)||j.obj.length>225)return;myDoc.jardin=j;persistSoon();}});
+/* Jardin d'un autre joueur, sur son profil : à regarder seulement. Le cadre ne nous renvoie rien à enregistrer. */
+const PJ={id:null,cle:"",pret:false,tm:0};
+const pjCadre=()=>document.querySelector("#pjardin iframe");
+function pjEnvoie(neuf){const f=pjCadre();if(f&&PJ.pret&&PJ.cle)f.contentWindow.postMessage({type:"jardin-visite",etat:JSON.parse(PJ.cle),neuf},location.origin);}
+function pjEtat(t,re){const c=document.querySelector("#pjardin .pj-cadre"),z=c&&c.querySelector(".pj-etat");if(!z)return;c.classList.toggle("attente",!!t);z.hidden=!t;z.replaceChildren(...(t?[el("p",{class:"empty",text:t}),re?el("button",{class:"btn",onclick:pjCharge,text:"Réessayer"}):null].filter(Boolean):[]));}
+function pjCharge(){const c=document.querySelector("#pjardin .pj-cadre");if(!c)return;const v=pjCadre();if(v)v.remove();PJ.pret=false;clearTimeout(PJ.tm);pjEtat("Chargement du jardin…");
+  const rate=()=>{if(!PJ.pret)pjEtat("Le jardin n'a pas pu se charger. Vérifie ta connexion.",true);};
+  const f=el("iframe",{title:"Jardin de "+nameOf(PJ.id)+", à regarder",src:"jardin.html?visite=1"+(jaNuit()?"&nuit=1":"")});
+  f.addEventListener("load",()=>{clearTimeout(PJ.tm);PJ.tm=setTimeout(rate,navigator.onLine===false?1000:12000);});PJ.tm=setTimeout(rate,30000);c.prepend(f);}
+function jardinDe(id){const box=$("pjardin");if(!id){if(PJ.id!==null){clearTimeout(PJ.tm);PJ.id=null;PJ.cle="";PJ.pret=false;box.replaceChildren();}box.hidden=true;return;}
+  const j=(S.members[id]||{}).jardin,ok=j&&Array.isArray(j.sol)&&j.sol.length===225&&Array.isArray(j.obj),cle=ok?JSON.stringify({sol:j.sol,obj:j.obj.slice(0,225),an:j.an||{}}):"";
+  const titre="Le jardin de "+nameOf(id),autre=PJ.id!==id,change=PJ.cle!==cle;box.hidden=false;PJ.id=id;PJ.cle=cle;
+  if(autre||!box.childElementCount||!!cle!==!!box.querySelector(".pj-cadre")){
+    /* le cadre déjà ouvert sert aussi pour le joueur suivant */
+    if(cle&&box.querySelector(".pj-cadre")){pjEnvoie(true);const f=pjCadre();if(f)f.title="Jardin de "+nameOf(id)+", à regarder";}
+    else{clearTimeout(PJ.tm);PJ.pret=false;box.replaceChildren(el("h3",{text:titre}),cle?el("div",{class:"pj-cadre"},el("div",{class:"pj-etat",role:"status"})):el("p",{class:"empty",text:nameOf(id)+" n'a pas encore composé son jardin."}));if(cle)pjCharge();}}
+  else if(change)pjEnvoie(false);
+  const h=box.querySelector("h3");if(h.textContent!==titre)h.textContent=titre;const f=pjCadre();if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());}
+addEventListener("message",e=>{const f=pjCadre();if(!f||e.origin!==location.origin||e.source!==f.contentWindow||!e.data||e.data.type!=="jardin-pret")return;clearTimeout(PJ.tm);PJ.pret=true;pjEnvoie(true);pjEtat("");});
 function jaAchete(k,n,p){if(!spend(p))return;const A=myDoc.jardinAchats=myDoc.jardinAchats||{};A[k]=(A[k]||0)+1;persist();toast(n+(JA_AN.some(x=>x[0]===k)?" : direction ton jardin":" : à poser dans ton jardin"));renderShop();renderMeChip();jaEnvoie();}
 function jaRayon(have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
   const it=(k,n,p,note,img,fini)=>{const a=A[k]||0;const btn=fini?el("button",{class:"btn",disabled:true,text:"Dans ton jardin"}):el("button",{class:"btn",disabled:have<p,"aria-label":"Acheter "+n+" pour "+p+" tomates",onclick:()=>jaAchete(k,n,p)},tomatoIcon(15),el("span",{class:"num",text:String(p)}));
@@ -2186,7 +2213,7 @@ async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[d
   }catch(e){if(dr.k&&dr.k!=="eau")scene.replaceWith(el("img",{src:"jardin/"+dr.k+".webp",alt:"",style:"max-width:170px;max-height:150px"}));else scene.remove();dit();}
   w.classList.add("ouvert");setTimeout(()=>Plant.replante(),700);}
 
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{const f=document.querySelector("#jbox iframe");if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{document.querySelectorAll("#jbox iframe,#pjardin iframe").forEach(f=>{if(f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());});});
 
 /* ---------- boot ---------- */
 async function boot(){
