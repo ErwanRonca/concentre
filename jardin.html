@@ -24,9 +24,9 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding:10px 1
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 :root{--bg:#FBFCF6;--surface:#FBFCF6;--surface-2:#F0F3E6;--ink:#1F2A1E;--muted:#586550;--line:#D5DBC6;--leaf:#3B6B43}
-html.nuit{--bg:#1B2219;--surface:#1B2219;--surface-2:#252E21;--ink:#ECEFE3;--muted:#A6B29B;--line:#36422F;--leaf:#86B06C}
-.nuit button[aria-pressed=true],.nuit button[aria-selected=true]{color:#12170F}.nuit .it[aria-pressed=true]{background:#2E3B28;color:var(--ink)}
-.opt label:nth-child(2),#ex{display:none}.visite header,.visite footer,.visite #eau{display:none}.it.verrou{opacity:.55}.nuit #msg{color:#12170F}.it small{color:var(--muted);font-size:.72rem}</style></head><body>
+html.nuit{--bg:#1A2029;--surface:#1A2029;--surface-2:#242C37;--ink:#E9EDF2;--muted:#A3AEBB;--line:#343E4B;--leaf:#9CC0AE}
+.nuit button[aria-pressed=true],.nuit button[aria-selected=true]{color:#11151C}.nuit .it[aria-pressed=true]{background:#2B3A44;color:var(--ink)}
+.opt label:nth-child(2),#ex{display:none}.visite header,.visite footer,.visite #eau{display:none}.it.verrou{opacity:.55}.nuit #msg{color:#11151C}.it small{color:var(--muted);font-size:.72rem}</style></head><body>
 <header><h1>Ton jardin</h1><div class="opt"><label><input type="checkbox" id="grille" checked>Quadrillage</label><label><input type="checkbox" id="rond" checked>Contours arrondis</label><label><input type="checkbox" id="anim" checked>Animations</label></div><div class="rang" style="padding:3px 0"><button id="ex">Exemple</button><button id="vide">Tout vider</button></div></header>
 <div id="scene"><canvas id="c" aria-label="Jardin vu de dessus en biais, sur un quadrillage"></canvas><canvas id="an" aria-hidden="true"></canvas><div id="eau"></div><div id="zoom"><button id="zp" aria-label="Agrandir">+</button><button id="zm" aria-label="Réduire">−</button></div><div id="msg" role="status"></div></div>
 <footer><div class="rang" id="onglets"><button data-t="main">Déplacer</button><button data-t="sol">Sol</button><button data-t="pl">Plantes</button><button data-t="el">Éléments</button><button data-t="ani">Animaux</button><button data-t="gomme">Gomme</button><button id="tourne" class="pousse">Tourner</button><button id="range">Ranger</button><button id="annule">Annuler</button></div><div class="rang" id="choix"></div></footer>
