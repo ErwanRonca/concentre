@@ -415,7 +415,7 @@ button:disabled{cursor:not-allowed}
     <dialog class="feuille" id="f-groupe" aria-labelledby="f-groupe-t"><div class="f-in">
       <div class="f-tete"><h2 id="f-groupe-t">À plusieurs</h2><button type="button" class="f-x" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="side" style="gap:10px" id="gsessions"></div>
-      <a class="link f-lien" href="#groupes">Voir mes guildes</a>
+      <a class="link f-lien" href="#groupes">Voir ma guilde</a>
     </div></dialog>
     <dialog class="feuille" id="f-musique" aria-labelledby="f-musique-t"><div class="f-in">
       <div class="f-tete"><h2 id="f-musique-t">Musique</h2><button type="button" class="f-x" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -917,12 +917,21 @@ a.btn{box-sizing:border-box;text-decoration:none;display:inline-flex;align-items
 .but{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:6px 18px;align-items:center}
 .but .jimg{height:76px;grid-row:1/3}.but .av{width:64px;height:64px}
 .but-t{display:flex;flex-direction:column;gap:2px;min-width:0}.but .bar{grid-column:2/4}
-.arbre-p{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;align-content:center}.arbre-p img{width:100%;height:auto}
+.g-tete{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 24px;padding:12px 0 4px}.g-tete p{margin:0}.g-act{display:flex;gap:10px;flex-wrap:wrap}.g-act .btn{min-height:44px}.g-note{flex-basis:100%}
+.g-duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px;align-items:start}.g-cote{grid-column:2;grid-row:1/3}.g-cote{display:flex;flex-direction:column;gap:20px}
+.g-m{display:grid;grid-template-columns:20px 36px minmax(0,1fr) auto;gap:6px 12px;align-items:center;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.g-m:first-child{border-top:0;padding-top:4px}.g-m:hover b{color:var(--leaf)}
+.g-m .av{width:36px;height:36px}.g-m .bar{grid-column:3/5;height:5px}.g-m .metric{font-size:1.02rem;font-weight:700}.g-m small{padding-left:3px;margin-left:-3px}
+.g-chef{margin-left:8px;font-size:.75rem;font-weight:500;color:var(--muted)}.g-plus{align-self:flex-start;min-height:44px}
+.g-arbres{display:flex;align-items:flex-end;justify-content:center;gap:28px;padding:6px 0}.g-act-img{width:auto;height:190px;max-width:62%;object-fit:contain}
+.g-suiv{margin:0;text-align:center;color:var(--muted);font-size:.8rem}.g-suiv div{position:relative}.g-suiv img{display:block;height:104px;width:auto;margin:auto;filter:grayscale(1) brightness(.9);opacity:.6}
+.g-cad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink)}.g-cad circle{fill:var(--surface);stroke:var(--line)}
+.g-excl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.g-excl .btn{min-height:44px}
+@media (max-width:860px){.g-duo{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.g-cote{grid-column:auto;grid-row:auto}}@media (max-width:620px){.g-act{width:100%}.g-act .primary{flex:1}}
 .plis summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.plis summary::-webkit-details-marker{display:none}
 .plis summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}.plis[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .plis-in{display:flex;flex-direction:column;gap:14px;padding-top:8px}.card.plis{display:block;padding-block:8px}.card.plis[open]{padding-bottom:18px}
 .titre-act{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:620px){.but{grid-template-columns:64px minmax(0,1fr);gap:8px 14px}.but .jimg{height:60px;grid-row:1}.but .av{width:56px;height:56px}.but .btn,.but .bar{grid-column:1/-1}.seg.rayons{gap:0}.seg.rayons button{padding:7px 0}.arbre-p{grid-template-columns:84px minmax(0,1fr)}}
+@media (max-width:620px){.but{grid-template-columns:64px minmax(0,1fr);gap:8px 14px}.but .jimg{height:60px;grid-row:1}.but .av{width:56px;height:56px}.but .btn,.but .bar{grid-column:1/-1}.seg.rayons{gap:0}.seg.rayons button{padding:7px 0}}
 @media (max-width:620px),(pointer:coarse){
   .btn,.btn.sm,.shop-item .btn,.preset,.chip,.seg button,.gchip,.kudo{min-height:44px}
   .stepper button{width:44px;height:44px}.row .kick,.gs-people .kick{min-width:44px;min-height:44px}
@@ -1090,7 +1099,7 @@ function checkTrophy(){
   myDoc.trophies=[...myDoc.trophies,{wk:lk,rank:i+1,min:rows[i].min}].slice(-60);checkBadges(true);persist();
   toast((i===0?"Champion·ne":"Médaille n°"+(i+1))+" de la semaine dernière ! Un trophée rejoint ton profil.");
 }
-function afterData(){checkTrophy();checkBadges();
+function afterData(){/* entré dans une guilde : les demandes envoyées ailleurs tombent */if(canCloud()&&myGuilds().length)myRequests().forEach(q=>cancelRequest(q.gid,true));checkTrophy();checkBadges();
   /* reprise du lien de musique gardé sur cet appareil avant qu'il soit enregistré sur le compte */
   if(canCloud()&&!store.get("pousse.musicOnAccount",0)){if(!validSrc(myDoc.music)&&validSrc(cfg.music)){myDoc.music=validSrc(cfg.music);persist();}store.set("pousse.musicOnAccount",1);cfg.music=null;saveCfg();}}
 
@@ -1483,12 +1492,13 @@ const guildUrl=(id,code)=>location.origin+location.pathname+"#guilde/"+id+"."+co
 async function processGuildInvite(v){
   const dot=v.indexOf(".");const gid=dot>0?v.slice(0,dot):v,code=dot>0?v.slice(dot+1):"";
   if(S.guilds[gid]&&S.guilds[gid].members&&S.guilds[gid].members[S.myId]>0){S.guildSel=gid;location.hash="#groupes";return;}
+  if(myGuilds().length>=GUILDS_PER_USER){toast(DEJA);location.hash="#groupes";return;}
   try{const res=await S.db.rpc("join_guild",{p_gid:gid,p_code:code})||{};const name=res.name||"";
     store.set("pousse.onboarded",1);
     if(res.status==="member"){store.set("pousse.guildSel",gid);toast("Tu fais déjà partie de « "+name+" ».");setTimeout(()=>{location.hash="#groupes";location.reload();},900);return;}
     const reqs=store.get("pousse.guildReqs",[]).filter(r=>r.gid!==gid);reqs.push({gid,name,at:Date.now()});store.set("pousse.guildReqs",reqs);
     toast("Demande envoyée à « "+name+" » : un membre de la guilde doit l'accepter.");location.hash="#groupes";renderGroups();}
-  catch(e){const m=(e&&e.message)||"";toast(/kicked/.test(m)?"Tu as été exclu de cette guilde : tu ne peux pas y revenir.":/guild_full/.test(m)?"Cette guilde est complète ("+GUILD_MAX+" membres).":/too_many_guilds/.test(m)?"Tu es déjà dans "+GUILDS_PER_USER+" guildes : quittes-en une pour rejoindre celle-ci.":"Ce lien de guilde n'est plus valable.");}
+  catch(e){const m=(e&&e.message)||"";toast(/kicked/.test(m)?"Tu as été exclu de cette guilde : tu ne peux pas y revenir.":/guild_full/.test(m)?"Cette guilde est complète ("+GUILD_MAX+" membres).":/too_many_guilds/.test(m)?DEJA:"Ce lien de guilde n'est plus valable.");}
 }
 function pendingInvite(){try{return localStorage.getItem(INVITE_KEY)||"";}catch(e){return"";}}
 function clearInvite(){try{localStorage.removeItem(INVITE_KEY);}catch(e){}}
@@ -1587,10 +1597,10 @@ function renderGuildBoard(box,mode){const rows=guildRows(mode);box.replaceChildr
   rows.forEach((r,i)=>box.append(el("div",{class:"row"+(r.mine?" click":""),onclick:r.mine?()=>{S.guildSel=r.id;store.set("pousse.guildSel",r.id);location.hash="#groupes";}:null},
     el("span",{class:"rank"+(i===0&&r.min>0?" r1":""),text:String(i+1)}),guildBadge(r.name),
     el("div",{class:"who"},el("b",null,r.name,r.mine?el("span",{class:"you",text:"ta guilde"}):null),el("small",{text:plural(r.n,"membre")+(r.open?" · ouverte":"")}),
-      !r.mine&&r.open?(asked.has(r.id)?el("span",{class:"muted small",text:"Demande envoyée"}):el("button",{class:"link small",style:"align-self:flex-start",onclick:e=>{e.stopPropagation();requestGuild(r.id);},text:"Demander à rejoindre"})):null),
+      !r.mine&&r.open&&!myGuilds().length?(asked.has(r.id)?el("span",{class:"muted small",text:"Demande envoyée"}):el("button",{class:"link small",style:"align-self:flex-start",onclick:e=>{e.stopPropagation();requestGuild(r.id);},text:"Demander à rejoindre"})):null),
     el("div",{class:"metric"},fmtMin(r.min),el("small",{text:r.n?"≈ "+fmtMin(r.min/r.n)+" / membre":""})),
 )));
-  if(!rows.length)box.append(el("p",{class:"empty",text:"Aucune guilde pour l'instant. Crée la tienne dans Guildes : elle apparaîtra ici dès son premier membre."}));}
+  if(!rows.length)box.append(el("p",{class:"empty",text:"Aucune guilde pour l'instant. Crée la tienne dans Ma guilde : elle apparaîtra ici dès son premier membre."}));}
 function podiumRows(ids){const m=allMembers();return ids.filter(id=>m[id]).map(id=>Object.assign({id},lastWeekOf(m[id]))).filter(r=>r.min>0).sort((a,b)=>b.min-a.min).slice(0,3);}
 function renderPodium(){
   const box=$("podium");$("podium-when").textContent=weekLabel(lastWeekKey());const rows=podiumRows(scopeIds());box.replaceChildren();
@@ -1677,7 +1687,8 @@ function renderGroups(){
 /* ---------- guildes ----------
    Une guilde (collection guilds) : nom, chef (by), membres (uid → date d'entrée > 0 ; 0 = parti ; -1 = exclu), lien d'invitation.
    Les sessions de guilde sont des salles (groups) avec guild = id : tous les membres les voient et les rejoignent sans lien. */
-const GUILD_MAX=20,GUILDS_PER_USER=3;
+const DEJA="Une seule guilde par personne : quitte d'abord la tienne (en bas de Ma guilde, dans « Gérer la guilde »).";
+const GUILD_MAX=20,GUILDS_PER_USER=1;
 function myGuilds(){return Object.entries(S.guilds).filter(([,g])=>g.members&&g.members[S.myId]>0).map(([id,g])=>Object.assign({id},g)).sort((a,b)=>a.members[S.myId]-b.members[S.myId]);}
 function guildRooms(gid){const now=Date.now();return Object.entries(S.groups).filter(([,r])=>r.guild===gid&&!r.closed&&!(r.endAt&&r.endAt<now)).map(([id,r])=>Object.assign({id},r)).sort((a,b)=>a.at-b.at);}
 /* Sessions de mes guildes encore ouvertes (pas lancées) et où je ne suis pas. */
@@ -1686,7 +1697,7 @@ function selGuild(){const list=myGuilds();if(!list.length)return null;const want
 async function createGuild(name){
   name=(name||"").trim().replace(/\s+/g," ").slice(0,40);
   if(name.length<2){toast("Donne un nom à ta guilde (2 caractères minimum).");return;}
-  if(myGuilds().length>=GUILDS_PER_USER){toast("Tu es déjà dans "+GUILDS_PER_USER+" guildes : quittes-en une pour en créer une nouvelle.");return;}
+  if(myGuilds().length>=GUILDS_PER_USER){toast(DEJA);return;}
   const id=rid(),now=Date.now();const g={name,by:S.myId,at:now,members:{[S.myId]:now},invite:inviteCode()};
   S.guilds=Object.assign({},S.guilds,{[id]:g});
   if(!(await dbSet("guilds/"+id,g))){const x=Object.assign({},S.guilds);delete x[id];S.guilds=x;renderGroups();return;}
@@ -1718,23 +1729,24 @@ async function setGuildGoal(id,min){const g=S.guilds[id];if(!g||g.by!==S.myId)re
   await dbUpdate("guilds/"+id,{weekGoal:min});}
 /* Demandes pour rejoindre une guilde : envoyées par le lien, acceptées ou refusées par n'importe quel membre. */
 async function answerRequest(gid,uid,accept){const g=S.guilds[gid];if(!g)return;
+  if(accept&&Object.entries(S.guildpub||{}).some(([id,x])=>id!==gid&&Array.isArray(x.members)&&x.members.includes(uid))){toast(nameOf(uid)+" est déjà dans une autre guilde. Tu pourras accepter dès que cette personne l'aura quittée.");return;}
   const req=Object.assign({},g.requests);delete req[uid];const mem=accept?Object.assign({},g.members,{[uid]:Date.now()}):g.members;
   S.guilds=Object.assign({},S.guilds,{[gid]:Object.assign({},g,{requests:req,members:mem})});renderGroups();updateGuildDot();
   try{await S.db.rpc("answer_guild_request",{p_gid:gid,p_uid:uid,p_accept:!!accept});toast(accept?nameOf(uid)+" a rejoint la guilde.":"Demande refusée.");}
-  catch(e){const m=(e&&e.message)||"";toast(/guild_full/.test(m)?"La guilde est complète ("+GUILD_MAX+" membres).":/too_many_guilds/.test(m)?nameOf(uid)+" est déjà dans "+GUILDS_PER_USER+" guildes.":"Impossible de répondre à cette demande pour le moment.");}
+  catch(e){const m=(e&&e.message)||"";toast(/guild_full/.test(m)?"La guilde est complète ("+GUILD_MAX+" membres).":/too_many_guilds/.test(m)?nameOf(uid)+" est déjà dans une guilde.":"Impossible de répondre à cette demande pour le moment.");}
 }
 /* Mes demandes en attente (gardées sur cet appareil : la guilde n'est visible qu'une fois accepté). */
 function myRequests(){const mine=new Set(myGuilds().map(g=>g.id));const all=store.get("pousse.guildReqs",[]);const left=all.filter(r=>!mine.has(r.gid)&&Date.now()-r.at<30*86400000);
   if(left.length!==all.length)store.set("pousse.guildReqs",left);return left;}
-async function cancelRequest(gid){store.set("pousse.guildReqs",store.get("pousse.guildReqs",[]).filter(r=>r.gid!==gid));renderGroups();
-  try{await S.db.rpc("cancel_guild_request",{p_gid:gid});toast("Demande annulée.");}catch(e){}}
+async function cancelRequest(gid,muet){store.set("pousse.guildReqs",store.get("pousse.guildReqs",[]).filter(r=>r.gid!==gid));renderGroups();
+  try{await S.db.rpc("cancel_guild_request",{p_gid:gid});if(!muet)toast("Demande annulée.");}catch(e){}}
 const pendingCount=g=>Object.keys((g&&g.requests)||{}).length;
 /* Guilde ouverte (le chef décide) : visible avec « Demander à rejoindre » dans le classement des guildes. */
 async function setGuildOpen(id,open){const g=S.guilds[id];if(!g||g.by!==S.myId)return;
   S.guilds=Object.assign({},S.guilds,{[id]:Object.assign({},g,{open:!!open})});renderGroups();
   if(await dbUpdate("guilds/"+id,{open:!!open}))toast(open?"Guilde ouverte : tout le monde peut demander à la rejoindre.":"Guilde sur invitation : il faut le lien pour demander à la rejoindre.");}
 async function requestGuild(gid){const pub=(S.guildpub||{})[gid]||{};
-  if(myGuilds().length>=GUILDS_PER_USER){toast("Tu es déjà dans "+GUILDS_PER_USER+" guildes : quittes-en une avant de demander.");return;}
+  if(myGuilds().length>=GUILDS_PER_USER){toast(DEJA);return;}
   try{const res=await S.db.rpc("join_guild",{p_gid:gid,p_code:""})||{};const name=res.name||pub.name||"";
     if(res.status==="member"){toast("Tu fais déjà partie de « "+name+" ».");return;}
     const reqs=store.get("pousse.guildReqs",[]).filter(r=>r.gid!==gid);reqs.push({gid,name,at:Date.now()});store.set("pousse.guildReqs",reqs);
@@ -1745,7 +1757,7 @@ function guildCreateCard(first){
   const inp=el("input",{type:"text",maxlength:"40",placeholder:"Nom de la guilde (ex. Les Bâtisseurs)","aria-label":"Nom de la guilde",class:"guild-name"});
   const go=()=>createGuild(inp.value);inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
   return el("div",{class:"card"},
-    el("div",null,el("div",{class:"eyebrow",text:"Guildes"}),el("h2",{text:first?"Crée ta guilde.":"Nouvelle guilde"})),
+    el("div",null,el("div",{class:"eyebrow",text:"Guilde"}),el("h2",{text:first?"Crée ta guilde.":"Nouvelle guilde"})),
     first?el("ol",{class:"steps muted small"},
       el("li",null,el("b",{text:"Crée ta guilde"})," et envoie le lien d'invitation à ton équipe (jusqu'à "+GUILD_MAX+" membres). Chaque demande est validée par un membre."),
       el("li",null,"Quand quelqu'un lance une ",el("b",{text:"session de guilde"}),", tout le monde la voit ici et sur l'écran Focus : un clic pour rejoindre."),
@@ -1767,49 +1779,20 @@ function renderGuilds(){
   if(!canCloud())return;
   const list=myGuilds();const g=selGuild();
   const mr=myRequests();if(mr.length)box.append(el("div",{class:"card"},el("h3",{text:"Tes demandes en attente"}),el("div",{class:"rows"},...mr.map(r=>el("div",{class:"row gsess"},guildBadge(r.name),el("div",{class:"who"},el("b",{text:r.name}),el("small",{text:"demande envoyée "+ago(r.at)+" · un membre doit l'accepter"})),el("button",{class:"btn sm",onclick:()=>cancelRequest(r.gid),text:"Annuler"}))))));
-  if(list.length)box.append(el("div",{class:"guild-chips"},...list.map(x=>el("button",{class:"gchip","aria-pressed":String(g&&x.id===g.id),onclick:()=>{S.guildSel=x.id;store.set("pousse.guildSel",x.id);S.guildCreate=false;renderGroups();}},x.name,joinableGuildRooms().some(r=>r.guild===x.id)||pendingCount(x)?el("span",{class:"dot-live","aria-label":"nouveauté"}):null)),
-    list.length<GUILDS_PER_USER?el("button",{class:"gchip add",onclick:()=>{S.guildCreate=true;renderGroups();},text:"+ Nouvelle guilde"}):null));
+  if(list.length>1)box.append(el("p",{class:"muted small",style:"margin:0",text:"C'est maintenant une seule guilde par personne : garde ta préférée et quitte les autres, en bas de leur page."}),el("div",{class:"guild-chips"},...list.map(x=>el("button",{class:"gchip","aria-pressed":String(g&&x.id===g.id),onclick:()=>{S.guildSel=x.id;store.set("pousse.guildSel",x.id);S.guildCreate=false;renderGroups();}},x.name,joinableGuildRooms().some(r=>r.guild===x.id)||pendingCount(x)?el("span",{class:"dot-live","aria-label":"nouveauté"}):null))));
   if(!list.length||S.guildCreate){box.append(guildCreateCard(!list.length));if(!list.length)return;}
   if(!g)return;
   const ids=memberIdsOf(g),chef=g.by===S.myId,now=Date.now(),m=allMembers();
   const rooms=guildRooms(g.id);
-  /* D'abord qui travaille et la salle à rejoindre ; le reste de la gestion est replié en bas. */
-  const actifs=ids.filter(id=>!isMe(id)&&(m[id]||{}).focusUntil>now).sort((a,b)=>m[a].focusUntil-m[b].focusUntil);
+  /* D'abord les membres et leur semaine ; le fil est court, la gestion est repliée en bas. */
+  const focusOn=id=>(m[id]||{}).focusUntil>now,sem=id=>weekOf(m[id]||{}),actifs=ids.filter(id=>focusOn(id)&&!isMe(id));
   const ici=!!(T.gid&&S.groups[T.gid]&&S.groups[T.gid].guild===g.id),ouverte=rooms.some(r=>!r.startAt&&!(r.members&&r.members[S.myId]<0));
-  const head=el("div",{class:"card"},
-    el("div",{class:"titre-act"},el("div",null,el("h2",{text:g.name}),el("span",{class:"muted small",text:plural(ids.length,"membre")+" · "+(actifs.length?actifs.length+" en focus maintenant":"personne d'autre en focus")})),
+  const head=el("div",{class:"g-tete"},el("div",{class:"p-nom"},el("h1",{text:g.name}),
+      el("p",{class:"muted",text:plural(ids.length,"membre")+" · "+(actifs.length?actifs.length+" en focus maintenant":"personne d'autre en focus")})),
+    el("div",{class:"g-act"},el("button",{class:"btn "+(ouverte?"":"primary"),disabled:busy(),onclick:()=>createRoom(g.id),text:"Lancer une session · "+cfg.focus+" min"}),
       el("button",{class:"btn",onclick:()=>shareGuild(g.id),text:"Inviter"})),
-    rooms.length||actifs.length?el("div",{class:"rows"},...rooms.map(guildSessionRow),...actifs.map(id=>el("div",{class:"row click",style:"grid-template-columns:28px minmax(0,1fr) auto",onclick:()=>openProfile(id)},avatar(id),
-      el("div",{class:"who"},el("b",{text:nameOf(id)}),el("small",{text:m[id].focusLabel||"Session de focus"})),el("div",{class:"metric"},"encore "+Math.ceil((m[id].focusUntil-now)/60000)+" min")))):null,
-    el("button",{class:"btn "+(ouverte?"":"primary"),style:"align-self:flex-start",disabled:busy(),onclick:()=>createRoom(g.id),text:"Lancer une session · "+cfg.focus+" min"}),
-    busy()&&!ici?el("span",{class:"muted small",text:"Termine d'abord ta session en cours pour en lancer une."}):null);
-  const gerer=el("details",{class:"card plis",open:!!S.gGerer,ontoggle:e=>{S.gGerer=e.target.open;}},el("summary",{text:"Gérer la guilde"}),el("div",{class:"plis-in"},
-    el("span",{class:"small"},"Chef : ",el("span",{class:"chef-star",text:"★ "}),isMe(g.by)?"toi":nameOf(g.by)," · "+ids.length+" places prises sur "+GUILD_MAX),
-    el("div",{class:"gopen"},el("span",{class:"tag",text:g.open?"Ouverte":"Sur invitation"}),
-      el("span",{class:"muted small",text:g.open?"Tout le monde peut demander à rejoindre depuis le classement des guildes.":"Il faut le lien d'invitation pour demander à rejoindre."}),
-      chef?el("button",{class:"link small",onclick:()=>setGuildOpen(g.id,!g.open),text:g.open?"Passer sur invitation":"Ouvrir la guilde"}):null),
-    el("button",{class:"btn",style:"align-self:flex-start",onclick:()=>leaveGuild(g.id),text:"Quitter la guilde"})));
-  const mem=el("div",{class:"rows"},...ids.map(id=>{const d=m[id]||{};const live=d.focusUntil>now;
-    return el("div",{class:"row click",style:"grid-template-columns:28px minmax(0,1fr) auto",onclick:()=>openProfile(id)},avatar(id),
-      el("div",{class:"who"},el("b",null,id===g.by?el("span",{class:"chef-star",title:"Chef de guilde",text:"★ "}):null,nameOf(id),isMe(id)?el("span",{class:"you",text:"toi"}):null),
-        el("small",null,live?el("span",{class:"dot-live"}):null,live?"en focus · encore "+Math.ceil((d.focusUntil-now)/60000)+" min":"cette semaine : "+fmtMin(weekOf(d).min||0))),
-      chef&&id!==g.by?el("button",{class:"kick",title:"Exclure de la guilde","aria-label":"Exclure "+nameOf(id),onclick:e=>{e.stopPropagation();kickGuild(g.id,id);},text:"×"}):el("span"));}));
-  const board=el("div",{class:"rows"});renderBoard(board,"week",ids,0,"Tu es seul dans la guilde pour l'instant : invite ton équipe avec le bouton « Inviter », le classement se remplira dès leurs premières sessions.");
-  const feed=el("div");feedInto(feed,new Set(ids),25);
-  /* Objectif de la semaine : total des minutes de focus des membres cette semaine, comparé à l'objectif fixé par le chef.
-     Une fois atteint, on le voit, et le total continue de monter au-delà. */
-  const goal=guildGoal(g),total=ids.reduce((a,id)=>a+((weekOf(m[id]||{}).min)||0),0),done=total>=goal,pct=Math.min(100,Math.round(total/goal*100));
-  const goalCard=el("div",{class:"card ggoal"+(done?" done":"")},
-    el("div",{class:"card-head"},el("h3",{text:"Objectif de la semaine"}),done?el("span",{class:"ggoal-ok",text:"✓ Objectif atteint · "+Math.round(total/goal*100)+" %"}):el("span",{class:"muted small",text:pct+" %"})),
-    el("div",{class:"ggoal-top"},el("div",null,el("span",{class:"ggoal-num num",text:fmtMin(total)}),el("span",{class:"muted",text:" / "+fmtMin(goal)+" de focus"})),
-      el("span",{class:"muted small",text:done?"+"+fmtMin(total-goal)+" au-delà de l'objectif":"encore "+fmtMin(goal-total)+" à faire ensemble"})),
-    el("div",{class:"bar"},el("i",{style:"width:"+pct+"%"})),
-    chef?el("div",{class:"ggoal-edit"},el("span",{class:"small",text:"Objectif (chef) :"}),
-      ...[5,10,20,40].map(h=>el("button",{type:"button",class:"preset","aria-pressed":String(goal===h*60),onclick:()=>setGuildGoal(g.id,h*60),text:h+" h"})),
-      el("span",{class:"stepper ggoal-step"},el("button",{type:"button","aria-label":"Une heure de moins",onclick:()=>setGuildGoal(g.id,goal-60),text:"−"}),
-        el("span",{class:"num",style:"min-width:52px;text-align:center",text:Math.round(goal/60)+" h"}),
-        el("button",{type:"button","aria-label":"Une heure de plus",onclick:()=>setGuildGoal(g.id,goal+60),text:"+"}))):null);
-  /* Demandes pour rejoindre : en tête du fil de la guilde, n'importe quel membre accepte ou refuse. */
+    busy()&&!ici?el("p",{class:"muted small g-note",text:"Termine d'abord ta session en cours pour en lancer une."}):null);
+  /* Demandes pour rejoindre : n'importe quel membre accepte ou refuse. */
   const reqIds=Object.keys(g.requests||{}).sort((a,b)=>g.requests[a]-g.requests[b]);
   const reqRows=reqIds.map(u=>el("div",{class:"post req"},avatar(u),el("div",{class:"post-body"},
     el("div",{class:"post-line"},el("b",{text:nameOf(u)})," demande à rejoindre la guilde"),
@@ -1817,13 +1800,53 @@ function renderGuilds(){
       el("button",{class:"btn sm green",disabled:ids.length>=GUILD_MAX,onclick:()=>answerRequest(g.id,u,true),text:"Accepter"}),
       el("button",{class:"btn sm",onclick:()=>answerRequest(g.id,u,false),text:"Refuser"}),
       ids.length>=GUILD_MAX?el("span",{class:"muted",text:"guilde complète"}):null))));
+  const urgent=rooms.length||reqRows.length?el("div",{class:"card"},rooms.length?el("div",{class:"rows"},...rooms.map(guildSessionRow)):null,...reqRows):null;
+  /* Membres classés par temps de focus de la semaine : une seule liste pour qui est là et qui a fait quoi. */
+  const tri=ids.slice().sort((a,b)=>sem(b).min-sem(a).min||sem(b).n-sem(a).n||nameOf(a).localeCompare(nameOf(b))),haut=Math.max(1,sem(tri[0]).min),COURT=8;
+  const vus=S.gTous||tri.length<=COURT+1?tri:tri.filter((id,i)=>i<COURT||isMe(id));
+  const membres=el("section",{class:"card g-membres"},el("div",{class:"card-head"},el("h2",{text:"Membres"}),el("span",{class:"muted small",text:"focus depuis lundi"})),
+    el("div",{class:"rows"},...vus.map(id=>{const w=sem(id),i=tri.indexOf(id);return el("button",{type:"button",class:"g-m",onclick:()=>openProfile(id)},
+      el("span",{class:"rank"+(i===0&&w.min>0?" r1":""),text:w.min>0?String(i+1):"–"}),avatar(id),
+      el("span",{class:"who"},el("b",null,nameOf(id),isMe(id)?el("span",{class:"you",text:"toi"}):null,id===g.by?el("span",{class:"g-chef",text:"chef"}):null),
+        el("small",null,focusOn(id)?el("span",{class:"dot-live"}):null,focusOn(id)?"en focus · "+Math.ceil((m[id].focusUntil-now)/60000)+" min":w.n?plural(w.n,"pomodoro"):"pas encore de session")),
+      el("span",{class:"metric",text:fmtMin(w.min)}),el("span",{class:"bar"},el("i",{style:"width:"+Math.round(w.min/haut*100)+"%"})));})),
+    tri.length>COURT+1?el("button",{class:"link small g-plus",onclick:()=>{S.gTous=!S.gTous;renderGroups();},text:S.gTous?"Réduire la liste":"Voir les "+tri.length+" membres"}):null,
+    ids.length<2?el("p",{class:"empty",text:"Tu es seul dans la guilde pour l'instant : invite ton équipe avec le bouton « Inviter »."}):null);
+  /* Objectif de la semaine : total des membres comparé à l'objectif du chef ; le total continue de monter au-delà. */
+  const goal=guildGoal(g),total=ids.reduce((a,id)=>a+(sem(id).min||0),0),done=total>=goal,pct=Math.min(100,Math.round(total/goal*100));
+  const goalCard=el("section",{class:"card ggoal"+(done?" done":"")},
+    el("div",{class:"card-head"},el("h2",{text:"Objectif de la semaine"}),done?el("span",{class:"ggoal-ok",text:"✓ Atteint"}):null),
+    el("div",{class:"p-sem"},el("b",{class:"num",text:fmtMin(total)}),el("span",{class:"muted",text:"sur "+fmtMin(goal)})),
+    el("div",{class:"bar"},el("i",{style:"width:"+pct+"%"})),
+    el("span",{class:"muted small",text:done?fmtMin(total-goal)+" au-delà de l'objectif":"Encore "+fmtMin(goal-total)+" à faire ensemble"}));
+  /* Arbre : celui d'aujourd'hui, et à côté le prochain, verrouillé. */
   const hh=Math.round(ids.reduce((a,id)=>a+((m[id]||{}).totalMin||0),0)/60),PAL=[25,100,300,1000],nv=PAL.filter(x=>hh>=x).length+1,suiv=PAL[nv-1];
-  const arbre=el("div",{class:"card arbre-p"},el("img",{src:"jardin/arbre.webp",alt:""}),el("div",{class:"arbre-t"},el("h3",{text:"Arbre de la guilde · niveau "+nv}),
-    suiv?el("div",{class:"bar"},el("i",{style:"width:"+Math.round(hh/suiv*100)+"%"})):null,el("span",{class:"muted small num",text:suiv?hh+" h sur "+suiv+" h de focus pour le niveau "+(nv+1):hh+" h de focus"})));
-  box.append(head,el("div",{class:"two"},goalCard,arbre),
-    el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Fil de la guilde"}),el("span",{class:"muted small",text:reqIds.length?plural(reqIds.length,"demande")+" en attente · 7 derniers jours":"7 derniers jours"})),...reqRows,feed),
-    el("div",{class:"two"},el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Membres"}),el("span",{class:"muted small",text:ids.filter(id=>(m[id]||{}).focusUntil>now).length+" en focus"})),mem),
-      el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Classement de la semaine"})),board)),gerer);
+  const img=n=>"jardin/arbre"+(n<5?"-"+n:"")+".webp";
+  const arbre=el("section",{class:"card g-arbre"},el("div",{class:"card-head"},el("h2",{text:"Arbre de la guilde"}),el("span",{class:"muted small",text:"niveau "+nv+" sur 5"})),
+    el("div",{class:"g-arbres"},el("img",{class:"g-act-img",src:img(nv),alt:"Arbre de niveau "+nv}),
+      suiv?el("figure",{class:"g-suiv"},el("div",null,el("img",{src:img(nv+1),alt:"Prochain arbre, verrouillé"}),
+        svg('<svg class="g-cad" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15"/><path d="M11 14v-2.6a4 4 0 0 1 8 0V14M9.6 14h10.8v7.4H9.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')),
+        el("figcaption",{text:"Niveau "+(nv+1)})):null),
+    suiv?el("div",{class:"bar"},el("i",{style:"width:"+Math.round(hh/suiv*100)+"%"})):null,
+    el("span",{class:"muted small",text:suiv?hh+" h sur "+suiv+" h · encore "+(suiv-hh)+" h de focus à plusieurs pour le débloquer":hh+" h de focus ensemble · dernier niveau atteint"}));
+  /* Fil : les trois dernières nouvelles, le reste à la demande. */
+  const feed=el("div");feedInto(feed,new Set(ids),25);const nf=feed.querySelectorAll(".post").length;
+  if(!S.gFil)[...feed.children].slice(3).forEach(x=>x.remove());
+  const fil=el("section",{class:"card"},el("div",{class:"card-head"},el("h2",{text:"Dernières nouvelles"}),el("span",{class:"muted small",text:"7 derniers jours"})),feed,
+    nf>3?el("button",{class:"link small g-plus",onclick:()=>{S.gFil=!S.gFil;renderGroups();},text:S.gFil?"Réduire":"Voir tout le fil"}):null);
+  const gerer=el("details",{class:"card plis",open:!!S.gGerer,ontoggle:e=>{S.gGerer=e.target.open;}},el("summary",{text:"Gérer la guilde"}),el("div",{class:"plis-in"},
+    el("span",{class:"small",text:"Chef : "+(isMe(g.by)?"toi":nameOf(g.by))+" · "+ids.length+" places prises sur "+GUILD_MAX}),
+    chef?el("div",{class:"ggoal-edit"},el("span",{class:"small",text:"Objectif de la semaine :"}),
+      ...[5,10,20,40].map(h=>el("button",{type:"button",class:"preset","aria-pressed":String(goal===h*60),onclick:()=>setGuildGoal(g.id,h*60),text:h+" h"})),
+      el("span",{class:"stepper ggoal-step"},el("button",{type:"button","aria-label":"Une heure de moins",onclick:()=>setGuildGoal(g.id,goal-60),text:"−"}),
+        el("span",{class:"num",style:"min-width:52px;text-align:center",text:Math.round(goal/60)+" h"}),
+        el("button",{type:"button","aria-label":"Une heure de plus",onclick:()=>setGuildGoal(g.id,goal+60),text:"+"}))):null,
+    el("div",{class:"gopen"},el("span",{class:"tag",text:g.open?"Ouverte":"Sur invitation"}),
+      el("span",{class:"muted small",text:g.open?"Tout le monde peut demander à rejoindre depuis le classement des guildes.":"Il faut le lien d'invitation pour demander à rejoindre."}),
+      chef?el("button",{class:"link small",onclick:()=>setGuildOpen(g.id,!g.open),text:g.open?"Passer sur invitation":"Ouvrir la guilde"}):null),
+    chef&&ids.length>1?el("div",{class:"g-excl"},el("span",{class:"small",text:"Exclure un membre :"}),...ids.filter(id=>id!==g.by).map(id=>el("button",{class:"btn sm",onclick:()=>kickGuild(g.id,id),"aria-label":"Exclure "+nameOf(id),text:nameOf(id)+" ×"}))):null,
+    el("button",{class:"btn",style:"align-self:flex-start",onclick:()=>leaveGuild(g.id),text:"Quitter la guilde"})));
+  box.append(...[head,urgent,el("div",{class:"g-duo"},membres,el("div",{class:"g-cote"},goalCard,arbre),fil),gerer].filter(Boolean));
 }
 function updateGuildDot(){const a=document.querySelector('.nav a[data-v="groupes"]');if(a)a.classList.toggle("has-dot",joinableGuildRooms().length>0||myGuilds().some(g=>pendingCount(g)>0));}
 function heatmap(d){
@@ -2011,7 +2034,7 @@ function route(){if((location.hash||"")==="#retours"){history.replaceState(null,
   const autrui=view==="profil"&&!!S.profileId,ens=["groupes","club"].includes(view)||autrui,moi=["profil","boutique","reglages"].includes(view)&&!autrui;
   document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===(ens?"groupes":view)?"page":"false"));
   $("me-chip").setAttribute("aria-current",moi?"page":"false");
-  $("sous").hidden=!ens&&!moi;$("sous").replaceChildren(...(ens?[["groupes","Guildes"],["club","Communauté"]]:moi?[["profil","Profil"],["boutique","Boutique"],["reglages","Réglages"]]:[]).map(([v,t])=>el("a",{href:"#"+v,"aria-current":v===view&&!autrui?"page":"false",onclick:()=>{if(v==="profil")S.profileId=null;},text:t})));cadre();
+  $("sous").hidden=!ens&&!moi;$("sous").replaceChildren(...(ens?[["groupes","Ma guilde"],["club","Communauté"]]:moi?[["profil","Profil"],["boutique","Boutique"],["reglages","Réglages"]]:[]).map(([v,t])=>el("a",{href:"#"+v,"aria-current":v===view&&!autrui?"page":"false",onclick:()=>{if(v==="profil")S.profileId=null;},text:t})));cadre();
   document.body.classList.toggle("en-jardin",view==="jardin");if(view==="jardin"&&!$("jbox").childElementCount)$("jbox").append(el("iframe",{title:"Ton jardin, à composer",src:"jardin.html"+(jaNuit()?"?nuit=1":"")}));
   if(view==="profil")renderProfile();if(view==="boutique")renderShop();if(view==="groupes")renderGroups();if(view==="club")renderData();}
 window.addEventListener("hashchange",()=>{if(captureInvite()){if(canCloud())processInvite();else toast("Connecte-toi dans Réglages pour rejoindre cette session de groupe.");}route();});
