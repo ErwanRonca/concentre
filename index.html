@@ -334,8 +334,12 @@ button:disabled{cursor:not-allowed}
       <a href="#jardin" data-v="jardin">Jardin</a>
       <a href="#groupes" data-v="groupes">Ensemble</a>
     </nav>
-    <div class="moi"><a class="wallet" id="wallet" href="#boutique"></a><button class="mechip" id="me-chip"></button></div>
+    <div class="moi"><button type="button" class="news-btn" id="news-btn" aria-label="Nouveautés" title="Nouveautés" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l9 4.5v-13L7 10H4ZM8 14.5l1.2 5h2.6l-1-4M19 9.5a4 4 0 0 1 0 5"/></svg></button><a class="wallet" id="wallet" href="#boutique"></a><button class="mechip" id="me-chip"></button></div>
   </header>
+  <dialog class="feuille news" id="f-news" aria-labelledby="f-news-t"><div class="f-in">
+    <div class="f-tete"><h2 id="f-news-t">Nouveautés</h2><button type="button" class="f-x" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="news-list"></div>
+  </div></dialog>
 
   <div class="banner" id="banner">Connexion au club…</div>
 
@@ -911,6 +915,13 @@ button:disabled{cursor:not-allowed}
   .f-in{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.feuille[open]{animation:none}}
+/* ---- nouveautés ---- */
+.news-btn{position:relative;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}.news-btn[hidden]{display:none}.news-btn:hover,.news-btn.has-dot{color:var(--ink)}
+.news-btn.has-dot::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--tomato);box-shadow:0 0 0 2px var(--bg)}
+.note{padding:18px 0;border-top:1px solid var(--line)}.note:first-child{border-top:0;padding-top:0}.note:last-child{padding-bottom:0}
+.note-d{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.84rem}.note-n{color:var(--leaf);font-weight:600}.note h3{margin:4px 0 10px;font-size:1.12rem}
+.note h4{margin:12px 0 4px;font-size:.84rem;font-weight:600;color:var(--leaf)}.note ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:.94rem;line-height:1.5}.note li::marker{color:var(--muted)}
+@media (min-width:701px){.feuille.news{margin:72px max(20px,calc(50vw - 560px)) auto auto}}@media (max-width:700px){.moi{gap:4px}}@media (max-width:350px){.top{gap:6px}.moi{gap:0}.brand{gap:6px}.brand b{font-size:1.1rem}}
 /* ---- rayons, guilde et doigts ---- */
 .rayons{align-self:stretch;max-width:560px}.rayons button{flex:1;max-width:none;min-height:44px}
 a.btn{box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.rows[hidden]{display:none}
@@ -965,6 +976,21 @@ document.querySelectorAll("dialog.feuille").forEach(d=>d.addEventListener("close
 document.addEventListener("click",e=>{const o=e.target.closest("[data-f]");if(o){ouvre(o.dataset.f);return;}if(e.target.closest("[data-ferme]")||e.target.matches("dialog.feuille"))ferme();});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("a[data-f]")){e.preventDefault();ouvre(e.target.dataset.f);}});
 const pad=n=>String(n).padStart(2,"0");
+/* ---------- nouveautés ----------
+   nouveautes.json : une note par mise en ligne, la plus récente en premier, « id » qui augmente toujours.
+   La pastille reste allumée tant que la dernière note n'a pas été ouverte sur cet appareil. */
+(async()=>{let L;try{const q=await fetch("nouveautes.json",{cache:"no-cache"});if(!q.ok)return;L=await q.json();}catch(e){return;}
+  if(!Array.isArray(L)||!L.length)return;
+  const b=$("news-btn"),der=L[0].id;let vu=store.get("pousse.news",null);
+  /* tout nouveau joueur : rien n'est « nouveau » pour lui */
+  if(vu===null&&!store.get("pousse.onboarded",0)){vu=der;store.set("pousse.news",der);}
+  vu=vu||0;const etat=()=>{const n=der>vu;b.classList.toggle("has-dot",n);b.setAttribute("aria-label",n?"Nouveautés, non lues":"Nouveautés");};
+  const an=new Date().getFullYear(),date=k=>{const d=parseKey(k);return d.toLocaleDateString("fr-FR",Object.assign({day:"numeric",month:"long"},d.getFullYear()===an?{}:{year:"numeric"}));};
+  b.onclick=()=>{$("news-list").replaceChildren(...L.slice(0,15).map(x=>el("article",{class:"note"},
+      el("div",{class:"note-d"},el("time",{datetime:x.date,text:date(x.date)}),x.id>vu?el("span",{class:"note-n",text:"Non lu"}):null),
+      el("h3",{text:x.titre}),...[...new Set(x.points.map(q=>q[0]))].flatMap(k=>[el("h4",{text:k}),el("ul",null,...x.points.filter(q=>q[0]===k).map(q=>el("li",{text:q[1]})))]))));
+    vu=der;store.set("pousse.news",der);etat();ouvre("news");$("f-news").scrollTop=0;};
+  etat();b.hidden=false;})();
 const dayKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const weekKey=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return dayKey(x);};

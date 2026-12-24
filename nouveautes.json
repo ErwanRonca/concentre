@@ -1,0 +1,33 @@
+[
+  {
+    "id": 3,
+    "date": "2026-12-24",
+    "titre": "Ta guilde en un coup d'œil",
+    "points": [
+      ["Nouveau", "Les membres passent en premier, classés par temps de focus de la semaine. On voit aussi qui est en focus maintenant."],
+      ["Nouveau", "L'arbre de la guilde grandit à chaque niveau, et le prochain s'affiche à côté, encore verrouillé."],
+      ["Nouveau", "Le bouton Nouveautés, en haut à droite : chaque changement de l'app sera expliqué ici."],
+      ["Changé", "Une seule guilde par personne : pour en rejoindre une autre, quitte d'abord la tienne."]
+    ]
+  },
+  {
+    "id": 2,
+    "date": "2026-12-24",
+    "titre": "Les pomodoros s'enchaînent",
+    "points": [
+      ["Nouveau", "Les séries : choisis jusqu'à 8 pomodoros, les pauses et les reprises se lancent toutes seules."],
+      ["Nouveau", "Une session lancée sur un autre appareil ? Tu peux la reprendre ou l'arrêter d'ici."],
+      ["Amélioré", "La Boutique est rangée en rayons, et le jardin s'ouvre plus vite."]
+    ]
+  },
+  {
+    "id": 1,
+    "date": "2026-12-23",
+    "titre": "Une nouvelle interface",
+    "points": [
+      ["Nouveau", "Un écran Focus plus calme, et un mode nuit bleu."],
+      ["Nouveau", "Le jardin en hiver, et celui des autres joueurs à visiter depuis leur profil."],
+      ["Amélioré", "Le profil et les dessins du jardin sont refaits."]
+    ]
+  }
+]
