@@ -11,6 +11,10 @@
   var dark=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   if(dark)document.querySelector('meta[name="theme-color"]').setAttribute("content","#11151C");})();
 </script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Concentré</title>
 <meta name="description" content="Le pomodoro en équipe : reste concentré·e, fais pousser ta plante, récolte des tomates et grimpe au classement avec tes amis.">
 <meta name="apple-mobile-web-app-title" content="Concentré">
@@ -392,6 +396,14 @@ button:disabled{cursor:not-allowed}
                 <span class="stepper dur" data-kind="break"><button type="button" data-step="-1" aria-label="Une minute de moins">−</button><input type="number" min="1" max="45" step="1" inputmode="numeric" aria-label="Durée de la pause en minutes"><button type="button" data-step="1" aria-label="Une minute de plus">+</button></span>
               </div>
             </div>
+            <div class="dur-row"><span class="dur-lbl">Pomodoros à la suite</span>
+              <div class="presets" role="group" aria-label="Nombre de pomodoros à la suite">
+                <button class="preset" type="button" data-serie="1">1</button>
+                <button class="preset" type="button" data-serie="2">2</button>
+                <button class="preset" type="button" data-serie="4">4</button>
+                <span class="stepper dur" data-kind="serie"><button type="button" data-step="-1" aria-label="Un pomodoro de moins">−</button><input type="number" min="1" max="8" step="1" inputmode="numeric" aria-label="Nombre de pomodoros à la suite"><button type="button" data-step="1" aria-label="Un pomodoro de plus">+</button></span>
+              </div>
+            </div>
           </div>
       <p class="muted small" id="dur-gain"></p>
     </div></dialog>
@@ -422,18 +434,15 @@ button:disabled{cursor:not-allowed}
 
   <!-- CLUB -->
   <section class="view" id="v-club">
-    <p class="view-intro">La <b>Communauté</b>, c'est tous les utilisateurs de Concentré : qui est en focus, le classement des joueurs et des guildes, et le fil d'activité. Pour travailler à plusieurs au même moment, passe par <a class="link" href="#groupes">Guildes</a>.</p>
     <div class="club-grid">
       <div class="side">
         <div class="card">
           <div class="card-head"><h3><span class="live-dot" aria-hidden="true"></span>En focus maintenant</h3></div>
+          <div class="rows" id="live-salles"></div>
           <div class="rows" id="live"></div>
+          <a class="btn green" id="live-go" href="#focus" style="align-self:flex-start">Me concentrer aussi</a>
         </div>
         <div class="card" id="challenge-b"></div>
-        <div class="card">
-          <div class="card-head"><h3>Podium de la semaine dernière</h3><span class="eyebrow" id="podium-when"></span></div>
-          <div id="podium"></div>
-        </div>
         <div class="card">
           <div class="card-head">
             <h3>Classement</h3>
@@ -445,6 +454,10 @@ button:disabled{cursor:not-allowed}
           <div class="seg" role="group" aria-label="Qui" id="scope"></div>
           <div class="rows" id="board"></div>
         </div>
+        <div class="card">
+          <div class="card-head"><h3>Podium de la semaine dernière</h3><span class="eyebrow" id="podium-when"></span></div>
+          <div id="podium"></div>
+        </div>
       </div>
       <div class="card">
         <div class="card-head"><h3>Fil de la communauté</h3><span class="muted small">7 derniers jours</span></div>
@@ -455,22 +468,23 @@ button:disabled{cursor:not-allowed}
 
   <!-- GROUPES -->
   <section class="view" id="v-groupes">
-    <p class="view-intro">Une <b>guilde</b>, c'est ton équipe permanente : quand un membre lance une session, tous les autres la voient ici et la rejoignent en un clic, sans lien à envoyer. Fil d'activité, membres en focus et classement de la semaine, entre vous.</p>
     <div class="side">
       <div class="two" id="my-groups"></div>
       <div class="side" id="guilds"></div>
       <div class="card" id="quick-room">
         <div>
-          <div class="eyebrow">Session à plusieurs</div>
-          <h2>Lance une session à plusieurs, avec qui tu veux.</h2>
+          <h2>Session à plusieurs, sans guilde</h2>
+          <p class="muted small" style="margin:4px 0 0">Crée une salle, envoie le lien, lancez dès que vous êtes deux.</p>
         </div>
+        <div class="actions" style="justify-content:flex-start" id="room-create"></div>
+        <details class="plis"><summary>Comment ça marche</summary><div class="plis-in">
         <ol class="steps muted small">
           <li><b>Crée une salle</b> et envoie le lien à tes amis (WhatsApp, Discord…).</li>
           <li>Dès que vous êtes <b>au moins 2</b> dans la salle, le <b>chef de salle</b> (★, celui qui l'a créée) <b>lance</b> : tout le monde démarre en même temps. Il peut aussi retirer quelqu'un avant le lancement.</li>
           <li>Une fois lancée, plus personne ne peut entrer. À la fin du pomodoro, la salle disparaît.</li>
         </ol>
         <p class="muted small" style="margin:0">Chaque participant qui va au bout gagne +1 tomate de groupe par tranche de 25 min (en plus de la tomate toutes les 10 min), et chaque participant en plus donne +10 % d'XP à chacun (jusqu'à +50 %).</p>
-        <div class="actions" style="justify-content:flex-start" id="room-create"></div>
+        </div></details>
       </div>
     </div>
   </section>
@@ -482,7 +496,6 @@ button:disabled{cursor:not-allowed}
 
   <!-- BOUTIQUE -->
   <section class="view" id="v-boutique">
-    <p class="view-intro">Dépense tes <b>tomates</b> (1 toutes les 10 min de focus réussi) pour ton jardin ou pour un avatar.</p>
     <div class="side" id="shop"></div>
   </section>
 
@@ -788,7 +801,7 @@ button:disabled{cursor:not-allowed}
 .arbre-g img{width:min(300px,42%);height:auto;flex:none}
 .arbre-t{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0;max-width:520px}
 
-.rayons{align-self:flex-start}.rayons button{padding:7px 18px;font-size:.92rem}
+.rayons{align-self:flex-start}.rayons button{padding:7px 12px;font-size:.92rem}
 .jimg{width:100%;height:104px;display:flex;align-items:center;justify-content:center}
 .jimg img,.jimg svg{max-width:100%;max-height:100%;width:auto;height:auto}
 .shop-item.jit{gap:4px}.shop-item.jit .btn{margin-top:6px}.shop-item.jit .hint{color:var(--muted);line-height:1.3}
@@ -863,7 +876,7 @@ button:disabled{cursor:not-allowed}
   .p-chiffres{grid-template-columns:minmax(0,1fr);gap:14px}.p-chiffres>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px}.p-chiffres b{grid-column:2;grid-row:1/3;align-self:center;font-size:1.5rem}.p-badges{grid-template-columns:minmax(0,1fr)}.p-obtenus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.p-obtenus li{line-height:1.25}}
 .txt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;background:none;border:0;color:var(--muted)}.txt:hover{color:var(--ink)}
 .liens{display:flex;justify-content:center;flex-wrap:wrap;gap:4px clamp(18px,4vw,48px);padding:4px 0 12px}
-.infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.infos .card{padding:14px 18px 16px;gap:10px}.infos h2{font-size:1.05rem;font-weight:700}
+.foyer:is([data-phase="withered"],[data-phase="break"],[data-phase="done"])~.infos,.foyer:is([data-phase="withered"],[data-phase="break"],[data-phase="done"]) .infos{margin-top:20px}.infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.infos .card{padding:14px 18px 16px;gap:10px}.infos h2{font-size:1.05rem;font-weight:700}
 .infos .row{padding:6px 0}.infos .garden{min-height:0}.infos .garden .mini{width:32px;height:44px}
 .infos .goal{padding:0;border:0;background:none;gap:8px 12px}.infos .goal .eyebrow{display:none}.infos .goal{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}.infos .goal .dots{justify-content:flex-end}.infos .goal .edit{margin:0;justify-self:end}@media (min-width:701px) and (max-width:1330px){.sur-focus:not(.en-focus) .wrap{padding-bottom:68px}}
 .niveau,.defi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;margin-top:auto;font-size:.86rem;color:var(--ink);text-decoration:none}.niveau .bar,.defi .bar{flex:1 0 100%}
@@ -898,6 +911,25 @@ button:disabled{cursor:not-allowed}
   .f-in{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.feuille[open]{animation:none}}
+/* ---- rayons, guilde et doigts ---- */
+.rayons{align-self:stretch;max-width:560px}.rayons button{flex:1;max-width:none;min-height:44px}
+a.btn{box-sizing:border-box;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.rows[hidden]{display:none}
+.but{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.but .jimg{height:76px;grid-row:1/3}.but .av{width:64px;height:64px}
+.but-t{display:flex;flex-direction:column;gap:2px;min-width:0}.but .bar{grid-column:2/4}
+.arbre-p{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;align-content:center}.arbre-p img{width:100%;height:auto}
+.plis summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.plis summary::-webkit-details-marker{display:none}
+.plis summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}.plis[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.plis-in{display:flex;flex-direction:column;gap:14px;padding-top:8px}.card.plis{display:block;padding-block:8px}.card.plis[open]{padding-bottom:18px}
+.titre-act{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:620px){.but{grid-template-columns:64px minmax(0,1fr);gap:8px 14px}.but .jimg{height:60px;grid-row:1}.but .av{width:56px;height:56px}.but .btn,.but .bar{grid-column:1/-1}.seg.rayons{gap:0}.seg.rayons button{padding:7px 0}.arbre-p{grid-template-columns:84px minmax(0,1fr)}}
+@media (max-width:620px),(pointer:coarse){
+  .btn,.btn.sm,.shop-item .btn,.preset,.chip,.seg button,.gchip,.kudo{min-height:44px}
+  .stepper button{width:44px;height:44px}.row .kick,.gs-people .kick{min-width:44px;min-height:44px}
+  .card-head .link,.shop-head .link,.f-lien,.set-row .link,.gopen .link,.shop-item .link{display:inline-flex;align-items:center;min-height:44px}
+  .row.click{min-height:48px}.link.edit,.niveau{min-height:44px}#goal-minus,#goal-plus{min-width:44px;min-height:44px}
+}
+.gsess .who b,.gsess .who small{white-space:normal;overflow:visible}
 </style>
 <script src="plante/plant.js"></script>
 <script src="tirage/tirage.js"></script>
@@ -911,7 +943,7 @@ window.claude={use:n=>window.__pousseCloud.then(api=>api[n]||null)};
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-function el(tag,props,...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(props||{})){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v);}for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
+function el(tag,props,...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(props||{})){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on")){n.addEventListener(k.slice(2),v);if(k==="onclick"&&v&&!/^(button|a|input|label|select)$/.test(tag)){n.tabIndex=0;n.addEventListener("keydown",e=>{if(e.target===n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.click();}});}}else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v);}for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
 function svg(markup){const t=document.createElement("template");t.innerHTML=markup.trim();return t.content.firstChild;}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 function toast(msg){const t=el("div",{class:"toast",text:msg});(document.querySelector("dialog[open]")||document.body).append($("toasts"));$("toasts").append(t);setTimeout(()=>t.classList.add("out"),4200);setTimeout(()=>t.remove(),4700);}
@@ -1089,9 +1121,9 @@ const GRACE=10000;
 /* mode strict désactivé par défaut : les nouveaux ne savent pas qu'il faut rester sur la page */
 let cfg=Object.assign({focus:25,strict:false,cat:"travail",breakMin:5,autoBreak:true,music:null,musicAuto:true,musicRoom:"room"},store.get("pousse.cfg",{}));
 /* Durées réglables à la minute : focus de 5 à 90 min, pause de 1 à 45 min. */
-const LIM={focus:[5,90],break:[1,45]};
-function clampMin(k,v){const [a,b]=LIM[k];v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):(k==="focus"?25:5);}
-cfg.focus=clampMin("focus",cfg.focus);
+const LIM={focus:[5,90],break:[1,45],serie:[1,8]};
+function clampMin(k,v){const [a,b]=LIM[k];v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):({focus:25,serie:1}[k]||5);}
+cfg.focus=clampMin("focus",cfg.focus);cfg.serie=clampMin("serie",cfg.serie==null?1:cfg.serie);
 let T=store.get("pousse.timer",null)||{phase:"idle"};
 const saveT=()=>store.set("pousse.timer",T);
 const saveCfg=()=>store.set("pousse.cfg",cfg);
@@ -1114,23 +1146,31 @@ async function activeNotif(on){if(on&&Notification.permission!=="granted"){let p
 /* proposé pendant les trois premières pauses au plus, tant que le navigateur n'a pas de réponse */
 const boutonNotif=()=>notifOk&&!cfg.notif&&Notification.permission==="default"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{await activeNotif(true);renderTimer(true);if(notifOn())toast("C'est noté : une notification à la fin de chaque session et de chaque pause.");},text:"Me prévenir à la fin"}):null;
 let wl=null;
-async function wake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");}else if(!on&&wl){await wl.release();wl=null;}}catch(e){}}
+async function wake(on){try{if(on&&navigator.wakeLock&&!wl){const k=wl=await navigator.wakeLock.request("screen");k.addEventListener("release",()=>{if(wl===k)wl=null;});}else if(!on&&wl){await wl.release();wl=null;}}catch(e){}}
 const busy=()=>T.phase==="focus"||T.phase==="lobby";
 
 function markFocusing(){whenReady(()=>{myDoc.focusUntil=T.endAt;myDoc.focusLabel=T.label||"";myDoc.focusGid=T.gid||"";persist();renderData();});}
+/* Série : T.serie={n: nombre voulu, i: pomodoro en cours ou dernier fini, min, tom: tomates gagnées, tr: objets trouvés}.
+   Pauses et focus s'enchaînent seuls. Si la page dormait à la fin d'une pause (ou en mode strict, si elle est cachée), on attend le joueur : pas de focus compté sans lui. */
+const RETARD=60000,suite=()=>!!T.serie&&T.serie.i<T.serie.n;let tirageFin=null;
 function startFocus(){
-  ensureAudio();const now=Date.now();const min=cfg.focus;
-  T={phase:"focus",startAt:now,endAt:now+min*60000,min,label:$("task-label").value.trim().slice(0,80),cat:cfg.cat,beat:now,hiddenAt:0};
+  ensureAudio();const now=Date.now(),sr=suite()?Object.assign({},T.serie,{i:T.serie.i+1}):cfg.serie>1?{n:cfg.serie,i:1,min:cfg.focus,tom:0,tr:[]}:null,min=sr?sr.min:cfg.focus;
+  if(tirageFin)tirageFin();
+  T={phase:"focus",startAt:now,endAt:now+min*60000,min,label:$("task-label").value.trim().slice(0,80),cat:cfg.cat,beat:now,hiddenAt:document.hidden?now:0};if(sr)T.serie=sr;
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
 }
+/* fin d'une pause : le pomodoro suivant part tout seul, sauf si la page s'est réveillée trop tard */
+function finPause(){const sr=suite()?T.serie:null,tard=Date.now()-T.endAt>RETARD||cfg.strict&&document.hidden;chime();
+  if(sr&&!tard){startFocus();notifie("C'est reparti","Pomodoro "+T.serie.i+" sur "+T.serie.n+".");return;}
+  toIdle();if(sr){T.serie=sr;saveT();renderTimer(true);notifie("Pause finie","Ta série t'attend.");}else notifie("Pause finie","On replante ?");}
 function participants(){const r=T.gid&&S.groups[T.gid];return r?memberIdsOf(r):[];}
 function completeFocus(){musicAuto(false);
   const gid=T.gid,end=T.endAt;const n=gid?Math.max(1,T.n||participants().length):1;
   const s=recordSession({ok:true,min:T.min,label:T.label,cat:T.cat,gid,gname:T.gname,n});
-  const rb=gid?T.breakMin:undefined;/* une session de groupe a sa propre durée de pause */
-  T={phase:"done",last:s,breakMin:rb};saveT();wake(false);chime();cfg.notifVu=(cfg.notifVu||0)+1;saveCfg();
-  notifie("Session terminée",(s.tom?"+"+plural(s.tom,"tomate")+" · ":"")+"+"+(s.xp||0)+" XP."+(cfg.autoBreak!==false?" C'est la pause.":""));
-  if(cfg.autoBreak!==false)startBreak(end,rb);else renderTimer(true);
+  const sr=T.serie,rb=gid?T.breakMin:undefined;if(sr){sr.tom+=s.tom||0;const o=s.trouve&&(s.trouve==="eau"?"10 cases d'eau":(JA_EL.find(x=>x[0]===s.trouve)||[])[1]);if(o)sr.tr.push(o);}/* une session de groupe a sa propre durée de pause */
+  T={phase:"done",last:s,breakMin:rb};if(sr)T.serie=sr;const pause=cfg.autoBreak!==false||suite();saveT();if(!suite())wake(false);chime();cfg.notifVu=(cfg.notifVu||0)+1;saveCfg();
+  notifie(sr?suite()?"Pomodoro "+sr.i+" sur "+sr.n+" terminé":"Série terminée":"Session terminée",(s.tom?"+"+plural(s.tom,"tomate")+" · ":"")+"+"+(s.xp||0)+" XP."+(pause?" C'est la pause.":""));
+  if(pause)startBreak(end,rb);else renderTimer(true);
   if(gid)closeRoom(gid);
 }
 /* Passage salle d'attente → focus : on fige le nombre de participants (personne ne peut plus entrer). */
@@ -1139,8 +1179,8 @@ function wither(reason){const m=Math.min(T.min,(Date.now()-T.startAt)/60000);con
 /* Pause après un pomodoro : 2, 5 ou 10 min selon les réglages (5 par défaut), quelle que soit la durée du focus. */
 const breakMin=()=>cfg.breakMin==null?5:clampMin("break",cfg.breakMin);
 /* from = fin du pomodoro (si la page était fermée, la pause part de là ; déjà écoulée, on ne la lance pas). */
-function startBreak(from,mm){ensureAudio();const now=Date.now(),m=mm?clampMin("break",mm):breakMin();const start=typeof from==="number"&&from<now?from:now;if(start+m*60000<=now){renderTimer(true);return;}T={phase:"break",startAt:start,endAt:start+m*60000,min:m,last:T.last};saveT();renderTimer(true);}
-function toIdle(){if(busy())musicAuto(false);T={phase:"idle"};saveT();renderTimer(true);}
+function startBreak(from,mm){ensureAudio();const now=Date.now(),m=mm?clampMin("break",mm):breakMin();const start=typeof from==="number"&&from<now?from:now;if(start+m*60000<=now){renderTimer(true);return;}T={phase:"break",startAt:start,endAt:start+m*60000,min:m,last:T.last,...(T.serie?{serie:T.serie}:{})};if(suite())wake(true);saveT();renderTimer(true);}
+function toIdle(){if(busy())musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
 
 function tick(){
   const now=Date.now();
@@ -1149,15 +1189,15 @@ function tick(){
     if(cfg.strict&&document.hidden&&T.hiddenAt&&now-T.hiddenAt>GRACE){wither("Tu as quitté la page plus de 10 secondes.");return;}
     if(now>=T.endAt){completeFocus();return;}
     if(now-T.beat>2000){T.beat=now;saveT();}
-  }else if(T.phase==="break"&&now>=T.endAt){chime();toIdle();notifie("Pause finie","On replante ?");return;}
+  }else if(T.phase==="break"&&now>=T.endAt){finPause();return;}
   renderTimer(false);
 }
-document.addEventListener("visibilitychange",()=>{if(T.phase!=="focus")return;if(document.hidden){T.hiddenAt=Date.now();saveT();}else{if(cfg.strict&&T.hiddenAt&&Date.now()-T.hiddenAt>GRACE)wither("Tu as quitté la page plus de 10 secondes.");else{T.hiddenAt=0;saveT();}}});
+document.addEventListener("visibilitychange",()=>{if(T.phase!=="focus")return;if(document.hidden){T.hiddenAt=Date.now();saveT();}else{wake(true);if(cfg.strict&&T.hiddenAt&&Date.now()-T.hiddenAt>GRACE)wither("Tu as quitté la page plus de 10 secondes.");else{T.hiddenAt=0;saveT();}}});
 function resumeTimer(){
   const now=Date.now();
   if(T.phase==="focus"){const gap=now-(T.beat||T.startAt);if(cfg.strict&&gap>15000)wither("La page a été fermée pendant la session.");else if(now>=T.endAt)completeFocus();}
   else if(T.phase==="lobby"&&T.startAt){if(now>=T.endAt)T={phase:"idle"};else if(now>=T.startAt)lobbyToFocus(now);}
-  else if(T.phase==="break"&&now>=T.endAt)T={phase:"idle"};
+  else if(T.phase==="break"&&now>=T.endAt)T=suite()?{phase:"idle",serie:T.serie}:{phase:"idle"};
 }
 
 const C=2*Math.PI*138;let lastPlantKey="";
@@ -1165,8 +1205,9 @@ const C=2*Math.PI*138;let lastPlantKey="";
 let phaseVue="";
 function cadre(){document.body.classList.toggle("en-focus",view==="focus"&&(T.phase==="focus"||(T.phase==="lobby"&&!!T.startAt)));document.body.classList.toggle("sur-focus",view==="focus");}
 function majPhrase(){
-  $("mot-duree").textContent=cfg.focus+"\u00a0minutes";$("mot-tache").textContent=$("task-label").value.trim()||"ce que je veux";
-  const est=baseTomatoes(cfg.focus);$("dur-gain").textContent=est?"Rapporte "+plural(est,"tomate")+" si tu vas au bout.":"Session courte : pas de tomate (10 min minimum).";
+  {const n=T.serie&&T.phase!=="idle"?T.serie.n:cfg.serie;$("mot-duree").textContent=(n>1?n+"\u00a0×\u00a0":"")+cfg.focus+"\u00a0minutes";}$("mot-tache").textContent=$("task-label").value.trim()||"ce que je veux";
+  const ns=cfg.serie,est=baseTomatoes(cfg.focus)*ns,tot=ns*cfg.focus+(ns-1)*breakMin(),fh=new Date(Date.now()+tot*60000);
+  $("dur-gain").textContent=(ns>1?"Focus et pauses s'enchaînent tout seuls. "+fmtMin(tot)+" en tout, fini vers "+fh.getHours()+" h "+pad(fh.getMinutes())+". ":"")+(est?"Rapporte "+plural(est,"tomate")+" si tu vas au bout.":"Session courte : pas de tomate (10 min minimum).");
   $("foyer").dataset.phase=T.phase;cadre();
   if(T.phase!==phaseVue){phaseVue=T.phase;ferme("f-musique");}
 }
@@ -1191,22 +1232,26 @@ function renderTimer(full){
   $("task-label").disabled=busy();majPhrase();
   if(T.phase==="idle"){ph.textContent="";
     sub.textContent=cfg.strict?"Mode strict : quitter la page plus de 10 s fait faner le plant.":myDoc.totalPomos?"":"Touche les mots soulignés pour les changer.";
-    acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Planter"}));
+    if(suite()){ph.textContent="Série en attente · "+T.serie.i+" sur "+T.serie.n;sub.textContent="Tu n'étais pas là à la fin de la pause. Reprends quand tu veux.";
+      acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
+    else acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Planter"}));
     const jr=canCloud()?joinableGuildRooms()[0]:null;if(jr)acts.append(el("button",{class:"btn green",onclick:()=>joinGuildRoom(jr.id),text:"Rejoindre « "+((S.guilds[jr.guild]||{}).name||"ta guilde")+" » · "+jr.min+" min"}));}
   else if(T.phase==="lobby"&&T.startAt){ph.textContent="Ça démarre !";sub.textContent="Tout le monde démarre en même temps : "+T.min+" min de focus.";const sb=soundButton();if(sb)acts.append(sb);}
   else if(T.phase==="lobby"){const n=participants().length;ph.textContent="Salle d'attente · "+plural(n,"présent");
     const chef=isChef(S.groups[T.gid]);
     sub.textContent=!chef?"Le chef de salle lance la session quand tout le monde est là ("+T.min+" min).":n<2?"Envoie le lien à tes amis : tu pourras lancer dès que vous serez 2.":"Tout le monde est là ? Lance : la session démarre en même temps pour tous ("+T.min+" min).";
     acts.append(...roomButtons());}
-  else if(T.phase==="focus"){ph.replaceChildren(el("i",{class:"pt cat-"+(T.cat||"perso")}),T.label||catName(T.cat));sub.textContent=cfg.strict?"Reste sur cette page, ton plant pousse.":"";
-    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".");ouvre("abandon");},text:"Abandonner"}));}
+  else if(T.phase==="focus"){ph.replaceChildren(el("i",{class:"pt cat-"+(T.cat||"perso")}),T.label||catName(T.cat));sub.textContent=[T.serie?"Pomodoro "+T.serie.i+" sur "+T.serie.n:"",cfg.strict?"Reste sur cette page, ton plant pousse.":""].filter(Boolean).join(" · ");
+    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
   else if(T.phase==="done"){const l=T.last||{};if(l.tom>0)ph.replaceChildren(tomatoIcon(18),"+"+plural(l.tom,"tomate")+" · +"+(l.xp||0)+" XP");else ph.textContent="Session terminée · +"+(l.xp||0)+" XP";
     sub.textContent=(l.tomBase===0?"Pas de tomate en dessous de 10 min. ":"")+(l.tomGroup?"Dont +"+plural(l.tomGroup,"tomate")+" de groupe. ":"")+(l.n>1?("Bonus de groupe à "+l.n+" : +"+Math.round(Math.min(.5,.1*(l.n-1))*100)+" % d'XP."):"Ta plante rejoint ton jardin et le fil de la communauté.");
-    acts.append(el("button",{class:"btn primary",onclick:()=>startBreak(undefined,T.breakMin),text:"Pause "+(T.breakMin?clampMin("break",T.breakMin):breakMin())+" min"}),el("button",{class:"btn",onclick:toIdle,text:"Nouvelle session"}));const bn=boutonNotif();if(bn)acts.append(bn);}
+    if(suite()){sub.textContent="Pomodoro "+T.serie.i+" sur "+T.serie.n+" fini pendant que la page dormait.";acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
+    else acts.append(el("button",{class:"btn primary",onclick:()=>startBreak(undefined,T.breakMin),text:"Pause "+(T.breakMin?clampMin("break",T.breakMin):breakMin())+" min"}),el("button",{class:"btn",onclick:toIdle,text:"Nouvelle session"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   else if(T.phase==="withered"){ph.textContent="Ta plante a fané";sub.textContent=T.reason||"";
     acts.append(el("button",{class:"btn primary",onclick:toIdle,text:"Replanter"}));}
-  else if(T.phase==="break"){const l=T.last;ph.textContent="Pause";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
-    acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:toIdle,text:"Finir la pause"}));const bn=boutonNotif();if(bn)acts.append(bn);}
+  else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
+    if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul.";else if(sr)sub.textContent=plural(sr.n,"pomodoro")+" d'affilée : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
+    acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:toIdle,text:"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   renderWith();
 }
 function renderWith(){const box=$("with");box.replaceChildren();if(!busy()||!T.gid)return;const ids=participants();if(!ids.length)return;
@@ -1519,6 +1564,7 @@ function renderPodium(){
 function renderLive(){
   const box=$("live"),court=$("live-a");const now=Date.now();const m=allMembers();
   const list=Object.entries(m).filter(([,d])=>d.focusUntil>now).sort((a,b)=>a[1].focusUntil-b[1].focusUntil);box.replaceChildren();court.replaceChildren();
+  {const salles=joinableGuildRooms();$("live-salles").replaceChildren(...salles.map(guildSessionRow));$("live-salles").hidden=!salles.length;$("live-go").hidden=busy();}
   {$("lien-groupe").textContent=T.phase==="lobby"?"La salle":"À plusieurs";}
   if(!list.length){[box,court].forEach(b=>b.append(el("p",{class:"empty",text:"Personne en session pour le moment. Lance la tienne, les autres te verront ici."})));return;}
   const ligne=([id,d])=>{const left=Math.ceil((d.focusUntil-now)/60000);const g=d.focusGid&&S.groups[d.focusGid];
@@ -1688,18 +1734,22 @@ function renderGuilds(){
   if(!g)return;
   const ids=memberIdsOf(g),chef=g.by===S.myId,now=Date.now(),m=allMembers();
   const rooms=guildRooms(g.id);
+  /* D'abord qui travaille et la salle à rejoindre ; le reste de la gestion est replié en bas. */
+  const actifs=ids.filter(id=>!isMe(id)&&(m[id]||{}).focusUntil>now).sort((a,b)=>m[a].focusUntil-m[b].focusUntil);
+  const ici=!!(T.gid&&S.groups[T.gid]&&S.groups[T.gid].guild===g.id),ouverte=rooms.some(r=>!r.startAt&&!(r.members&&r.members[S.myId]<0));
   const head=el("div",{class:"card"},
-    el("div",{class:"card-head"},el("div",null,el("div",{class:"eyebrow",text:"Guilde"}),el("h2",{text:g.name})),
-      el("span",{class:"muted small"},plural(ids.length,"membre")+" / "+GUILD_MAX+" · chef : ",el("span",{class:"chef-star",text:"★ "}),isMe(g.by)?"toi":nameOf(g.by))),
-    el("div",{class:"actions",style:"justify-content:flex-start"},
-      el("button",{class:"btn primary",disabled:busy(),onclick:()=>createRoom(g.id),text:"Lancer une session de guilde · "+cfg.focus+" min"}),
-      el("button",{class:"btn",onclick:()=>shareGuild(g.id),text:"Inviter"}),
-      el("button",{class:"btn",onclick:()=>leaveGuild(g.id),text:"Quitter la guilde"})),
+    el("div",{class:"titre-act"},el("div",null,el("h2",{text:g.name}),el("span",{class:"muted small",text:plural(ids.length,"membre")+" · "+(actifs.length?actifs.length+" en focus maintenant":"personne d'autre en focus")})),
+      el("button",{class:"btn",onclick:()=>shareGuild(g.id),text:"Inviter"})),
+    rooms.length||actifs.length?el("div",{class:"rows"},...rooms.map(guildSessionRow),...actifs.map(id=>el("div",{class:"row click",style:"grid-template-columns:28px minmax(0,1fr) auto",onclick:()=>openProfile(id)},avatar(id),
+      el("div",{class:"who"},el("b",{text:nameOf(id)}),el("small",{text:m[id].focusLabel||"Session de focus"})),el("div",{class:"metric"},"encore "+Math.ceil((m[id].focusUntil-now)/60000)+" min")))):null,
+    el("button",{class:"btn "+(ouverte?"":"primary"),style:"align-self:flex-start",disabled:busy(),onclick:()=>createRoom(g.id),text:"Lancer une session · "+cfg.focus+" min"}),
+    busy()&&!ici?el("span",{class:"muted small",text:"Termine d'abord ta session en cours pour en lancer une."}):null);
+  const gerer=el("details",{class:"card plis",open:!!S.gGerer,ontoggle:e=>{S.gGerer=e.target.open;}},el("summary",{text:"Gérer la guilde"}),el("div",{class:"plis-in"},
+    el("span",{class:"small"},"Chef : ",el("span",{class:"chef-star",text:"★ "}),isMe(g.by)?"toi":nameOf(g.by)," · "+ids.length+" places prises sur "+GUILD_MAX),
     el("div",{class:"gopen"},el("span",{class:"tag",text:g.open?"Ouverte":"Sur invitation"}),
-      el("span",{class:"muted small",text:g.open?"Tout le monde peut demander à rejoindre depuis le classement des guildes.":"Seules les personnes qui ont le lien d'invitation peuvent demander à rejoindre."}),
+      el("span",{class:"muted small",text:g.open?"Tout le monde peut demander à rejoindre depuis le classement des guildes.":"Il faut le lien d'invitation pour demander à rejoindre."}),
       chef?el("button",{class:"link small",onclick:()=>setGuildOpen(g.id,!g.open),text:g.open?"Passer sur invitation":"Ouvrir la guilde"}):null),
-    busy()&&!(T.gid&&S.groups[T.gid]&&S.groups[T.gid].guild===g.id)?el("span",{class:"muted small",text:"Termine d'abord ta session en cours pour en lancer une."}):null,
-    el("div",{class:"rows"},...(rooms.length?rooms.map(guildSessionRow):[el("p",{class:"empty",text:"Aucune session en cours. Lance-en une : toute la guilde la verra ici et sur son écran Focus."})])));
+    el("button",{class:"btn",style:"align-self:flex-start",onclick:()=>leaveGuild(g.id),text:"Quitter la guilde"})));
   const mem=el("div",{class:"rows"},...ids.map(id=>{const d=m[id]||{};const live=d.focusUntil>now;
     return el("div",{class:"row click",style:"grid-template-columns:28px minmax(0,1fr) auto",onclick:()=>openProfile(id)},avatar(id),
       el("div",{class:"who"},el("b",null,id===g.by?el("span",{class:"chef-star",title:"Chef de guilde",text:"★ "}):null,nameOf(id),isMe(id)?el("span",{class:"you",text:"toi"}):null),
@@ -1715,7 +1765,6 @@ function renderGuilds(){
     el("div",{class:"ggoal-top"},el("div",null,el("span",{class:"ggoal-num num",text:fmtMin(total)}),el("span",{class:"muted",text:" / "+fmtMin(goal)+" de focus"})),
       el("span",{class:"muted small",text:done?"+"+fmtMin(total-goal)+" au-delà de l'objectif":"encore "+fmtMin(goal-total)+" à faire ensemble"})),
     el("div",{class:"bar"},el("i",{style:"width:"+pct+"%"})),
-    el("p",{class:"muted small",style:"margin:0",text:"Total des minutes de focus de tous les membres depuis lundi. Remis à zéro chaque lundi."}),
     chef?el("div",{class:"ggoal-edit"},el("span",{class:"small",text:"Objectif (chef) :"}),
       ...[5,10,20,40].map(h=>el("button",{type:"button",class:"preset","aria-pressed":String(goal===h*60),onclick:()=>setGuildGoal(g.id,h*60),text:h+" h"})),
       el("span",{class:"stepper ggoal-step"},el("button",{type:"button","aria-label":"Une heure de moins",onclick:()=>setGuildGoal(g.id,goal-60),text:"−"}),
@@ -1730,13 +1779,12 @@ function renderGuilds(){
       el("button",{class:"btn sm",onclick:()=>answerRequest(g.id,u,false),text:"Refuser"}),
       ids.length>=GUILD_MAX?el("span",{class:"muted",text:"guilde complète"}):null))));
   const hh=Math.round(ids.reduce((a,id)=>a+((m[id]||{}).totalMin||0),0)/60),PAL=[25,100,300,1000],nv=PAL.filter(x=>hh>=x).length+1,suiv=PAL[nv-1];
-  const arbre=el("div",{class:"card arbre-g"},el("img",{src:"jardin/arbre.webp",alt:"L'arbre de la guilde"}),el("div",{class:"arbre-t"},el("div",{class:"eyebrow",text:"L'arbre de la guilde"}),el("h2",{text:"Niveau "+nv}),
-    el("p",{class:"muted",style:"margin:0",text:"Il grandit avec les heures de focus de toute la guilde. Chaque membre le retrouve au centre de son jardin."}),
-    suiv?el("div",{class:"bar"},el("i",{style:"width:"+Math.round(hh/suiv*100)+"%"})):null,el("span",{class:"num small",text:suiv?hh+" h sur "+suiv+" h pour le niveau "+(nv+1):hh+" h de focus"})));
-  box.append(head,arbre,goalCard,
+  const arbre=el("div",{class:"card arbre-p"},el("img",{src:"jardin/arbre.webp",alt:""}),el("div",{class:"arbre-t"},el("h3",{text:"Arbre de la guilde · niveau "+nv}),
+    suiv?el("div",{class:"bar"},el("i",{style:"width:"+Math.round(hh/suiv*100)+"%"})):null,el("span",{class:"muted small num",text:suiv?hh+" h sur "+suiv+" h de focus pour le niveau "+(nv+1):hh+" h de focus"})));
+  box.append(head,el("div",{class:"two"},goalCard,arbre),
     el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Fil de la guilde"}),el("span",{class:"muted small",text:reqIds.length?plural(reqIds.length,"demande")+" en attente · 7 derniers jours":"7 derniers jours"})),...reqRows,feed),
     el("div",{class:"two"},el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Membres"}),el("span",{class:"muted small",text:ids.filter(id=>(m[id]||{}).focusUntil>now).length+" en focus"})),mem),
-      el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Classement de la semaine"})),board)));
+      el("div",{class:"card"},el("div",{class:"card-head"},el("h3",{text:"Classement de la semaine"})),board)),gerer);
 }
 function updateGuildDot(){const a=document.querySelector('.nav a[data-v="groupes"]');if(a)a.classList.toggle("has-dot",joinableGuildRooms().length>0||myGuilds().some(g=>pendingCount(g)>0));}
 function heatmap(d){
@@ -1930,11 +1978,13 @@ function route(){if((location.hash||"")==="#retours"){history.replaceState(null,
 window.addEventListener("hashchange",()=>{if(captureInvite()){if(canCloud())processInvite();else toast("Connecte-toi dans Réglages pour rejoindre cette session de groupe.");}route();});
 
 /* ---------- events ---------- */
-function setDur(k,v){v=clampMin(k,v);if(k==="focus")cfg.focus=v;else cfg.breakMin=v;saveCfg();lastPlantKey="";renderTimer(true);renderSettings();renderGSessions();if(view==="groupes")renderGroups();}
-function renderDur(){const locked=busy()||T.phase==="break";document.querySelectorAll(".durs .preset").forEach(b=>b.disabled=locked);document.querySelectorAll(".preset[data-break]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.break===breakMin())));document.querySelectorAll(".dur:not(.durs-box .dur)").forEach(d=>{const k=d.dataset.kind,v=k==="focus"?cfg.focus:breakMin(),inp=d.querySelector("input");if(document.activeElement!==inp)inp.value=v;const off=locked&&!!d.closest(".durs");d.querySelectorAll("button,input").forEach(x=>x.disabled=off);});}
+function setDur(k,v){v=clampMin(k,v);if(k==="focus")cfg.focus=v;else if(k==="serie")cfg.serie=v;else cfg.breakMin=v;saveCfg();lastPlantKey="";renderTimer(true);renderSettings();renderGSessions();if(view==="groupes")renderGroups();}
+const reglage=k=>k==="focus"?cfg.focus:k==="serie"?cfg.serie:breakMin();
+function renderDur(){document.querySelectorAll(".preset[data-serie]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.serie===cfg.serie)));const locked=busy()||T.phase==="break";document.querySelectorAll(".durs .preset").forEach(b=>b.disabled=locked);document.querySelectorAll(".preset[data-break]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.break===breakMin())));document.querySelectorAll(".dur:not(.durs-box .dur)").forEach(d=>{const k=d.dataset.kind,v=reglage(k),inp=d.querySelector("input");if(document.activeElement!==inp)inp.value=v;const off=locked&&!!d.closest(".durs");d.querySelectorAll("button,input").forEach(x=>x.disabled=off);});}
 document.querySelectorAll(".preset[data-min]").forEach(b=>b.addEventListener("click",()=>setDur("focus",b.dataset.min)));
+document.querySelectorAll(".preset[data-serie]").forEach(b=>b.addEventListener("click",()=>setDur("serie",b.dataset.serie)));
 document.querySelectorAll(".dur").forEach(d=>{const k=d.dataset.kind,inp=d.querySelector("input");
-  d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setDur(k,(k==="focus"?cfg.focus:breakMin())+ +b.dataset.step)));
+  d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setDur(k,reglage(k)+ +b.dataset.step)));
   inp.addEventListener("change",()=>setDur(k,inp.value));inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur();});});
 $("me-chip").addEventListener("click",()=>openProfile(meKey()));
 $("strict").checked=!!cfg.strict;$("strict").addEventListener("change",e=>{cfg.strict=e.target.checked;saveCfg();renderTimer(true);});
@@ -2275,13 +2325,23 @@ function renderInventory(){const box=$("inventory");if(!box)return;
     el("p",{class:"muted small",style:"margin:0",text:owned.length||owns("photo")?"Choisis l'avatar que les autres voient. Les autres objets (contours, plantes…) arriveront ici.":"Tu n'as encore rien acheté : tes avatars de la boutique apparaîtront ici pour en changer quand tu veux."}),
     el("div",{class:"shop-tier"},el("b",{text:"Avatars"}),el("span",{class:"muted small",text:(owned.length+(owns("photo")?1:0))+" / "+(AVATARS.length+1)})),
     el("div",{class:"shop-grid"},...items));}
+/* Prochain achat du rayon : ce qui est déjà à portée, sinon le moins cher qui manque encore. */
+function boutiqueBut(J,have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
+  const L=J==="avatars"?AVATARS.filter(a=>!owns(a.id)).map(a=>[a.id,a.name,AV_TIERS[a.tier].price,a]):J==="animaux"?JA_AN.filter(([k,,,hh])=>!A[k]&&h<hh):JA_EL.filter(([k])=>!A[k]&&JA_PLANTES.has(k)===(J==="plantes"));
+  if(!L.length)return null;const pr=Math.min(...L.map(x=>x[2])),loin=L.filter(x=>x[2]>have).sort((a,b)=>a[2]-b[2])[0],x=have<pr||!loin?L.find(y=>y[2]===pr):loin,p=x[2],ok=have>=p;
+  let im;if(J==="avatars"){im=el("span",{class:"av emb","aria-hidden":"true"});im.append(svg(avSvg(x[3])));}else im=JA_DESSIN[x[0]]?svg(JA_DESSIN[x[0]]):el("img",{src:"jardin/"+x[0]+".webp",alt:""});
+  return el("div",{class:"card but"},el("div",{class:"jimg"},im),
+    el("div",{class:"but-t"},el("span",{class:"muted small",text:ok?"Tu peux déjà l'avoir":"Prochain objectif"}),el("b",{text:x[1]}),el("span",{class:"muted small num",text:ok?p+" tomates":"encore "+plural(p-have,"tomate")+" · "+fmtWait(p-have)+" de focus"})),
+    ok?el("button",{class:"btn green",onclick:()=>J==="avatars"?buyAvatar(x[3]):jaAchete(x[0],x[1],p),text:"Acheter"}):el("a",{class:"btn",href:"#focus",text:"Me concentrer"}),
+    ok?null:el("div",{class:"bar"},el("i",{style:"width:"+Math.round(have/p*100)+"%"})));}
 function renderShop(){const box=$("shop");if(!box)return;
   const have=myDoc.tomatoes||0;
   const head=el("div",{class:"card"},el("div",{class:"shop-head"},
-    el("div",{class:"prof-head"},avatar(meKey(),"lg"),el("div",{class:"who"},el("b",{text:"Ton avatar"}),el("small",{text:myDoc.avatar?(myDoc.avatar==="photo"?"Ta photo":(AV_BY[myDoc.avatar]||{}).name||""):"Avatar de base"}),el("a",{class:"link small",href:"#reglages",text:"Mon inventaire"}))),
-    el("span",{class:"wallet",title:"Tomates en réserve"},tomatoIcon(18),el("b",{class:"num",text:String(have)}),el("span",{class:"muted small",text:" en réserve"}))));
-  const J=S.rayon||"jardin",seg=el("div",{class:"seg rayons",role:"group","aria-label":"Rayon"},...[["jardin","Jardin"],["avatars","Avatars"]].map(([k,n])=>el("button",{"aria-pressed":String(J===k),onclick:()=>{S.rayon=k;renderShop();},text:n})));
-  if(J==="jardin"){box.replaceChildren(head,seg,...jaRayon(have));return;}
+    el("div",{class:"prof-head"},avatar(meKey(),"lg"),el("div",{class:"who"},el("b",{text:"Ton avatar"}),el("small",{text:myDoc.avatar?(myDoc.avatar==="photo"?"Ta photo":(AV_BY[myDoc.avatar]||{}).name||""):"Avatar de base"}),el("a",{class:"link small",href:"#reglages",text:"Mon inventaire"})))));
+  const bourse=el("p",{class:"muted small",style:"margin:0"},"Tu as ",el("b",{class:"num",text:plural(have,"tomate")}),". Tu en gagnes 1 toutes les 10 min de focus réussi.");
+  const J=S.rayon||"plantes",seg=el("div",{class:"seg rayons",role:"group","aria-label":"Rayon"},...[["plantes","Plantes"],["objets","Objets"],["animaux","Animaux"],["avatars","Avatars"]].map(([k,n])=>el("button",{"aria-pressed":String(J===k),onclick:()=>{S.rayon=k;renderShop();const b=box.querySelector('.rayons [aria-pressed="true"]');if(b)b.focus({preventScroll:true});},text:n})));
+  const but=boutiqueBut(J,have);
+  if(J!=="avatars"){box.replaceChildren(...[bourse,seg,but,...jaRayon(have,J)].filter(Boolean));return;}
   const sections=Object.entries(AV_TIERS).map(([t,info])=>el("div",{class:"card"},
     el("div",{class:"shop-tier"},el("span",{class:"tier-chip tier-"+t,text:info.label+" · "+info.metal}),el("span",{class:"muted small",text:info.price+" tomates · "+fmtWait(info.price)+" de focus"+(t==="leg"?" · reflet animé":"")})),
     el("div",{class:"shop-grid"},...AVATARS.filter(a=>a.tier===t).map(a=>{const ic=el("span",{class:"av emb","aria-hidden":"true"});ic.append(svg(avSvg(a)));return shopItem(ic,a.name,info.price,a.id,()=>buyAvatar(a));}))));
@@ -2290,7 +2350,7 @@ function renderShop(){const box=$("shop");if(!box)return;
   const extra=el("div",{class:"card"},
     el("div",{class:"shop-tier"},el("span",{class:"tier-chip tier-unique",text:"Unique"}),el("span",{class:"muted small",text:"Ta propre photo · "+PHOTO_PRICE+" tomates, puis changeable gratuitement"})),
     el("div",{class:"shop-grid"},shopItem(photoIcon,"Ta photo",PHOTO_PRICE,"photo",buyPhoto),shopItem(base,"Avatar de base",0,"",()=>equip(""))));
-  box.replaceChildren(head,seg,...sections,extra);}
+  box.replaceChildren(...[bourse,seg,but,head,...sections,extra].filter(Boolean));}
 
 /* ---------- jardin ---------- */
 /* Ce qu'on achète : chaque pièce se pose une fois (on peut la déplacer). L'eau s'achète par 10 cases.
@@ -2329,14 +2389,16 @@ function jardinDe(id){const box=$("pjardin");if(!id){if(PJ.id!==null){clearTimeo
   const h=box.querySelector("h3");if(h.textContent!==titre)h.textContent=titre;const f=pjCadre();if(f&&f.contentDocument)f.contentDocument.documentElement.classList.toggle("nuit",jaNuit());}
 addEventListener("message",e=>{const f=pjCadre();if(!f||e.origin!==location.origin||e.source!==f.contentWindow||!e.data||e.data.type!=="jardin-pret")return;clearTimeout(PJ.tm);PJ.pret=true;pjEnvoie(true);pjEtat("");});
 function jaAchete(k,n,p){if(!spend(p))return;const A=myDoc.jardinAchats=myDoc.jardinAchats||{};A[k]=(A[k]||0)+1;persist();toast(n+(JA_AN.some(x=>x[0]===k)?" : direction ton jardin":" : à poser dans ton jardin"));renderShop();renderMeChip();jaEnvoie();}
-function jaRayon(have){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
+function jaRayon(have,J){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60;
   const it=(k,n,p,note,img,fini)=>{const a=A[k]||0;const btn=fini?el("button",{class:"btn",disabled:true,text:"Dans ton jardin"}):el("button",{class:"btn",disabled:have<p,"aria-label":"Acheter "+n+" pour "+p+" tomates",onclick:()=>jaAchete(k,n,p)},tomatoIcon(15),el("span",{class:"num",text:String(p)}));
     return el("div",{class:"shop-item jit"+(fini?" on":"")},el("div",{class:"jimg"},img),el("span",{class:"nm",text:n}),el("span",{class:"hint",text:!fini&&have<p?"il en manque "+(p-have):note+(a&&!fini?" · tu en as "+(k==="eau"?10*a+" de plus":a):"")}),btn);};
   const im=f=>el("img",{src:"jardin/"+f+".webp",alt:"",loading:"lazy"});
-  return[el("div",{class:"card"},el("div",null,el("h3",{text:"Animaux"}),el("p",{class:"muted small",style:"margin:4px 0 0",text:"Ils viennent seuls quand tu as assez d'heures de focus. Ou tu les invites tout de suite avec tes tomates. Le rouge-gorge est là dès le début."})),
-      el("div",{class:"shop-grid"},...JA_AN.map(([k,n,p,hh,note])=>it(k,n,p,A[k]||h>=hh?note:"ou seul après "+hh+" h de focus",k==="canard"?im("canard"):svg(JA_DESSIN[k]),!!(A[k]||h>=hh))))),
-    el("div",{class:"card"},el("div",null,el("h3",{text:"Pour composer"}),el("p",{class:"muted small",style:"margin:4px 0 0",text:"La pelouse, la terre, les allées, les haies, les marguerites, la lavande, les coquelicots, les buissons, les fougères et les rochers sont gratuits. Chaque pièce achetée se pose une fois, et se déplace quand tu veux."})),
-      el("div",{class:"shop-grid"},it("eau","10 cases d'eau",JA_EAU,"pour agrandir ton étang",svg(JA_DESSIN.eau)),...JA_EL.map(([k,n,p,note])=>it(k,n,p,note||"1 case",im(k)))))];}
+  if(J==="animaux")return[el("div",{class:"card"},el("p",{class:"muted small",style:"margin:0",text:"Ils viennent seuls avec tes heures de focus, ou tout de suite avec des tomates. Le rouge-gorge est déjà là."}),
+      el("div",{class:"shop-grid"},...JA_AN.map(([k,n,p,hh,note])=>it(k,n,p,A[k]||h>=hh?note:"ou seul après "+hh+" h de focus",k==="canard"?im("canard"):svg(JA_DESSIN[k]),!!(A[k]||h>=hh)))))];
+  const P=J==="plantes",L=JA_EL.filter(x=>JA_PLANTES.has(x[0])===P).map(([k,n,p,note])=>it(k,n,p,note||"1 case",im(k)));
+  if(P)L.push(it("eau","10 cases d'eau",JA_EAU,"pour agrandir ton étang",svg(JA_DESSIN.eau)));
+  return[el("div",{class:"card"},el("p",{class:"muted small",style:"margin:0",text:P?"Chaque pièce se pose une fois et se déplace quand tu veux. Haies, marguerites, lavande, coquelicots, buissons et fougères sont gratuits.":"Chaque pièce se pose une fois et se déplace quand tu veux. Les allées et les rochers sont gratuits."}),el("div",{class:"shop-grid"},...L))];}
+const JA_PLANTES=new Set(["hortrose","hortlilas","hortblanc","lupin","lupinrose","tournesol","rouge","roseau","nenuphar"]);
 /* Tirage à la fin de chaque focus réussi : une chance de trouver une pièce pour le jardin.
    Plus le focus est long, plus la chance monte (25 min : 40 %, 45 min : 60 %, 60 min et plus : 70 %). Les pièces chères sont plus rares. */
 const JA_RARE={10:["Commun",10,"com"],50:["Rare",4,"rare"],150:["Épique",1,"epi"]};
@@ -2347,7 +2409,7 @@ async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[d
   const lot=["fond.webp","cocon-"+ti+".webp","cocon-"+ti+".json",...(dr.k?[dr.k+".webp",dr.k+"-ombre.webp",dr.k+".json"]:[])],charge=Promise.all(lot.map(u=>fetch("tirage/"+u).then(r=>r.blob()))).catch(()=>{});
   const suite=await Plant.bourgeon();
   let A=null;const scene=el("canvas",{class:"tirage-scene","aria-hidden":"true"});
-  const fin=()=>{if(A)A.fin();removeEventListener("keydown",ech);Plant.replante();w.classList.add("out");setTimeout(()=>w.remove(),300);},ech=e=>{if(e.key==="Escape")fin();};
+  const fin=()=>{if(tirageFin===fin)tirageFin=null;if(A)A.fin();removeEventListener("keydown",ech);Plant.replante();w.classList.add("out");setTimeout(()=>w.remove(),300);},ech=e=>{if(e.key==="Escape")fin();};
   const carte=el("div",{class:"tirage-carte",tabindex:"-1"},
     el("div",{class:"eyebrow",text:"Fin du focus · tirage"}),scene,
     el("div",{class:"tirage-nom tirage-suite","aria-live":"polite"},ra?el("span",{class:"tier "+ti,text:ra[0]}):null,el("b",{text:dr.k?dr.n:"Rien cette fois"})),
@@ -2357,7 +2419,8 @@ async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[d
   /* toucher la carte pendant l'animation montre tout de suite la fin */
   w.addEventListener("click",e=>{if(e.target===w)fin();else if(A&&!e.target.closest("button"))A.fin();});
   await Promise.race([charge,new Promise(r=>setTimeout(r,6000))]);
-  document.body.append(w);addEventListener("keydown",ech);carte.focus({preventScroll:true});
+  if(T.phase==="focus")return;
+  tirageFin=fin;document.body.append(w);addEventListener("keydown",ech);carte.focus({preventScroll:true});
   try{A=await tirageAnim(scene,{ti,objet:dr.k||null,base:"tirage/",fixe,surTexte:dit,debut:suite?.42:0,retard:suite?.45:0});
     if(suite){const s=Plant.socle(),r=scene.getBoundingClientRect(),c=r.width/.984,z=s.l/(.976*c);scene.style.transformOrigin="0 0";
       scene.animate([{transform:`translate(${s.x-r.left-.492*c*z}px,${s.y-r.top-.55*c*z}px) scale(${z})`},{transform:"none"}],{duration:560,easing:"cubic-bezier(.3,.1,.2,1)"});}
