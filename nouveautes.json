@@ -1,5 +1,13 @@
 [
   {
+    "id": 4,
+    "date": "2026-12-25",
+    "titre": "Tes sessions résistent aux coupures",
+    "points": [
+      ["Corrigé", "Plus de connexion à la fin d'un focus ? Ta session et tes tomates restent sur ton appareil, puis partent toutes seules au retour du réseau."]
+    ]
+  },
+  {
     "id": 3,
     "date": "2026-12-24",
     "titre": "Ta guilde en un coup d'œil",

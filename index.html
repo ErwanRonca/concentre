@@ -1078,34 +1078,76 @@ const writers={};
 function queueWrite(path,getData){const w=writers[path]||(writers[path]={busy:false,again:false});if(w.busy){w.again=true;return;}w.busy=true;(async()=>{try{await S.db.doc(path).set(getData());}catch(e){onWriteError(e);}w.busy=false;if(w.again){w.again=false;queueWrite(path,getData);}})();}
 function onWriteError(e){const c=e&&e.code;if(c==="invalid_argument"){S.canWrite=false;S.status="readonly";store.set("pousse.local",myDoc);}else if(c==="quota_exceeded"){S.status="quota";}else{toast("Enregistrement impossible pour le moment, réessaie dans un instant.");}renderBanner();}
 /* +1 au moins : si l'horloge d'un autre appareil avance, cette écriture reste la plus récente. */
-function persist(){myDoc.updatedAt=Math.max(Date.now(),(myDoc.updatedAt||0)+1);if(canCloud())queueWrite("members/"+S.myId,()=>myDoc);else store.set("pousse.local",myDoc);}
+function persist(){myDoc.updatedAt=Math.max(Date.now(),(myDoc.updatedAt||0)+1);
+  if(S.db&&S.myId&&S.canWrite){const a=attLit();a.base=confirme;a.doc=myDoc;a.vus=[...comptes];attEcrit(a);envoie();}else store.set("pousse.local",myDoc);}
+/* Copie de secours : tant que la base n'a pas confirmé, le joueur (doc) et ses sessions pas encore envoyées (sess) restent sur l'appareil, un exemplaire par compte.
+   base = la version de la base dont doc est parti : si elle a bougé entre-temps (autre appareil), on garde celle de la base et on y rejoue les sessions manquantes. */
+let confirme=0;const enFile=new Set(),comptes=new Set()/* sessions de la réserve déjà comptées dans myDoc : recent n'en garde que 15 */,essais=new Set(),E={busy:false,again:false,n:0,t:null,lire:false};
+const attCle=()=>"pousse.attente."+(S.myId||store.get("pousse.qui",""));
+const attLit=()=>Object.assign({base:0,doc:null,sess:[]},store.get(attCle(),null));
+function attEcrit(a){if(a.doc||a.sess.length)store.set(attCle(),a);else try{localStorage.removeItem(attCle());}catch(e){}}
+function attSession(s,end){if(!S.myId&&!store.get("pousse.qui",""))return;const a=attLit();a.sess=[...a.sess.filter(x=>x.s.id!==s.id),{s,end:end||0}].slice(-50);attEcrit(a);}
+function attOublie(ids,doc){const a=attLit();a.sess=a.sess.filter(x=>!ids.has(x.s.id));if(doc&&a.doc&&a.doc.updatedAt<=doc)a.doc=null;attEcrit(a);}
+/* ajoute à m les sessions gardées ici qui n'y sont pas ; null s'il n'en manque aucune */
+function fusionne(m,a){const d=clone(m),q=a.sess.filter(x=>!enFile.has(x.s.id)&&!comptes.has(x.s.id)&&!d.recent.some(v=>v.id===x.s.id)&&!(x.end&&d.focusFini===x.end)).sort((x,y)=>x.s.at-y.s.at);
+  if(!q.length)return null;q.forEach(x=>{const v=clone(x.s);delete v.goalBonus;delete v.badges;compte(d,v,x.end,true);comptes.add(v.id);});return d;}
+/* reprend la copie de l'appareil */
+function attDoc(a){(a.vus||[]).forEach(i=>comptes.add(i));return normalize(a.doc);}
+/* une version plus récente vient de la base ; vrai s'il faut renvoyer la nôtre */
+function recoit(m){comptes.clear();const f=fusionne(m,attLit());confirme=m.updatedAt;myDoc=f||m;if(!f)return false;myDoc.updatedAt=Math.max(Date.now(),m.updatedAt+1);checkBadges(true);return true;}
+async function envoie(auto){
+  if(E.busy){E.again=true;return;}if(!canCloud())return;clearTimeout(E.t);E.busy=true;E.again=false;let ok=false,stop=false;
+  try{const ref=S.db.doc("members/"+S.myId);
+    /* après une coupure, un autre appareil a pu écrire : on relit avant d'envoyer */
+    if(E.lire&&ref.get){let m=await ref.get();E.lire=false;if(m){m=normalize(m);if(m.updatedAt>confirme&&!essais.has(m.updatedAt)){recoit(m);renderData();if(T.phase==="idle")renderTimer(true);}}}
+    const d=clone(myDoc),faits=new Set([...comptes,...d.recent.map(x=>x.id)]);essais.add(d.updatedAt);await ref.set(d);confirme=Math.max(confirme,d.updatedAt);attOublie(faits,d.updatedAt);ok=true;
+  }catch(e){const c=e&&e.code;if(c==="invalid_argument"||c==="quota_exceeded"){stop=true;onWriteError(e);}else E.lire=true;}
+  E.busy=false;
+  if(ok){E.n=0;if(S.retard){S.retard=false;toast("C'est enregistré.");renderBanner();}if(E.again)envoie();}
+  else if(!stop){if(!S.retard){S.retard=true;toast("Pas de connexion : tout est gardé sur cet appareil.");renderBanner();}E.t=setTimeout(envoie,[3000,10000,20000,30000][Math.min(E.n,3)],true);if(auto===true)E.n++;}
+}
+window.addEventListener("offline",()=>{E.lire=true;});
+window.addEventListener("online",()=>{if(S.retard)envoie();});
+document.addEventListener("visibilitychange",()=>{if(S.retard&&!document.hidden)envoie();});
 let persistT=null;function persistSoon(){clearTimeout(persistT);persistT=setTimeout(persist,700);}
 async function dbUpdate(path,data){if(!canCloud())return false;try{await S.db.doc(path).update(data);return true;}catch(e){onWriteError(e);return false;}}
 async function dbSet(path,data){if(!canCloud())return false;try{await S.db.doc(path).set(data);return true;}catch(e){onWriteError(e);return false;}}
 
+/* Compte une session dans d. rejeu : elle a été finie plus tôt et d vient d'un autre appareil, qui a pu avancer depuis. */
+function compte(d,sess,end,rejeu){
+  const now=new Date(sess.at),dk=dayKey(now),wk=weekKey(now);let goalHit=false,tirage=null;
+  if(d.weekKey<wk||!d.weekKey){d.prevWeekKey=d.weekKey;d.prevWeekMin=d.weekMin;d.prevWeekPomos=d.weekPomos;d.weekKey=wk;d.weekMin=0;d.weekPomos=0;d.weekCats={};}
+  if(sess.ok){
+    d.tomatoes+=sess.tom;d.xp+=sess.xp;d.totalMin+=sess.min;d.totalPomos+=1;
+    if(d.weekKey===wk){d.weekMin+=sess.min;d.weekPomos+=1;d.weekCats[sess.cat]=(d.weekCats[sess.cat]||0)+sess.min;}
+    else if(d.prevWeekKey===wk){d.prevWeekMin+=sess.min;d.prevWeekPomos+=1;}
+    d.cats[sess.cat]=(d.cats[sess.cat]||0)+sess.min;
+    const day=d.days[dk]||{m:0,n:0};const before=day.n;day.m+=sess.min;day.n+=1;d.days[dk]=day;
+    if(before<d.goal&&day.n>=d.goal){d.goalDays+=1;goalHit=true;if(!day.gb){day.gb=1;d.tomatoes+=GOAL_BONUS.tom;d.xp+=GOAL_BONUS.xp;sess.goalBonus=1;}}
+    if(!d.lastDay||d.lastDay<dk){d.streak=(d.lastDay===dayKey(addDays(now,-1)))?d.streak+1:1;d.lastDay=dk;}
+    d.bestStreak=Math.max(d.bestStreak,d.streak);d.cleanRun+=1;d.bestClean=Math.max(d.bestClean,d.cleanRun);
+    const h=now.getHours();if(h<8&&h>=4)d.early=true;if(h>=22||h<4)d.night=true;
+    d.bestDayMin=Math.max(d.bestDayMin,day.m);if(sess.gid)d.groupSessions+=1;
+    if(!rejeu){tirage=jaTirage(sess.min);if(tirage.k)sess.trouve=tirage.k;}
+    if(sess.trouve){const A=d.jardinAchats=d.jardinAchats||{};A[sess.trouve]=(A[sess.trouve]||0)+1;}
+  }else{d.withered+=1;d.cleanRun=0;}
+  const cut=dayKey(addDays(new Date(),-130));for(const k of Object.keys(d.days))if(k<cut)delete d.days[k];
+  d.recent=[sess,...d.recent].sort((a,b)=>b.at-a.at).slice(0,15);
+  /* rejeu : ne pas couper une session lancée depuis sur l'autre appareil */
+  if(!rejeu||d.focusUntil===end){d.focusUntil=0;d.focusLabel="";d.focusGid="";}
+  if(end&&!(rejeu&&d.focusFini>end))d.focusFini=end;
+  return{goalHit,tirage};
+}
 function recordSession(o){
   const sess={id:rid(),at:Date.now(),min:Math.max(0,Math.round(o.min)),label:(o.label||"").slice(0,80),ok:o.ok,cat:o.cat||"perso"};
   if(o.gid){sess.gid=o.gid;sess.gname=(o.gname||(S.groups[o.gid]||{}).name||"").slice(0,40);sess.n=o.n||1;}
   const bonus=o.ok?Math.min(.5,.1*((o.n||1)-1)):0;sess.xp=o.ok?Math.round(sess.min*(1+bonus)):0;sess.tomBase=o.ok?baseTomatoes(sess.min):0;sess.tomGroup=o.ok&&o.gid?groupTomato(o.n,sess.min):0;sess.tom=sess.tomBase+sess.tomGroup;
-  whenReady(()=>{
+  if(!ready){enFile.add(sess.id);attSession(sess,o.end);}
+  whenReady(()=>{enFile.delete(sess.id);
     /* session déjà comptée ou arrêtée depuis un autre appareil */
-    if(o.end&&myDoc.focusFini===o.end){if(T.last===sess)toIdle();toast("Cette session a déjà été terminée sur un autre appareil.");return;}
-    const now=new Date(sess.at),dk=dayKey(now),wk=weekKey(now);const d=clone(myDoc);
-    if(d.weekKey!==wk){d.prevWeekKey=d.weekKey;d.prevWeekMin=d.weekMin;d.prevWeekPomos=d.weekPomos;d.weekKey=wk;d.weekMin=0;d.weekPomos=0;d.weekCats={};}
-    let goalHit=false,tirage=null;
-    if(sess.ok){
-      d.tomatoes+=sess.tom;d.xp+=sess.xp;d.totalMin+=sess.min;d.totalPomos+=1;d.weekMin+=sess.min;d.weekPomos+=1;
-      d.cats[sess.cat]=(d.cats[sess.cat]||0)+sess.min;d.weekCats[sess.cat]=(d.weekCats[sess.cat]||0)+sess.min;
-      const day=d.days[dk]||{m:0,n:0};const before=day.n;day.m+=sess.min;day.n+=1;d.days[dk]=day;
-      if(before<d.goal&&day.n>=d.goal){d.goalDays+=1;goalHit=true;if(!day.gb){day.gb=1;d.tomatoes+=GOAL_BONUS.tom;d.xp+=GOAL_BONUS.xp;sess.goalBonus=1;}}
-      if(d.lastDay!==dk){d.streak=(d.lastDay===dayKey(addDays(now,-1)))?d.streak+1:1;d.lastDay=dk;}
-      d.bestStreak=Math.max(d.bestStreak,d.streak);d.cleanRun+=1;d.bestClean=Math.max(d.bestClean,d.cleanRun);
-      const h=now.getHours();if(h<8&&h>=4)d.early=true;if(h>=22||h<4)d.night=true;
-      d.bestDayMin=Math.max(d.bestDayMin,day.m);if(sess.gid)d.groupSessions+=1;
-      {const dr=jaTirage(sess.min);tirage=dr;if(dr.k){sess.trouve=dr.k;const A=d.jardinAchats=d.jardinAchats||{};A[dr.k]=(A[dr.k]||0)+1;}}
-    }else{d.withered+=1;d.cleanRun=0;}
-    const cut=dayKey(addDays(now,-130));for(const k of Object.keys(d.days))if(k<cut)delete d.days[k];
-    d.recent=[sess,...d.recent].slice(0,15);d.focusUntil=0;d.focusLabel="";d.focusGid="";if(o.end)d.focusFini=o.end;
+    if(o.end&&myDoc.focusFini===o.end){attOublie(new Set([sess.id]));if(T.last===sess)toIdle();toast("Cette session a déjà été terminée sur un autre appareil.");return;}
+    const d=clone(myDoc),{goalHit,tirage}=compte(d,sess,o.end);
+    comptes.add(sess.id);attSession(sess,o.end);
     myDoc=d;checkBadges(true);persist();if(tirage){jaRevele(tirage);jaEnvoie();}
     if(goalHit)toast("Objectif du jour atteint ("+plural(d.goal,"pomodoro")+")"+(sess.goalBonus?" : +"+plural(GOAL_BONUS.tom,"tomate")+" et +"+GOAL_BONUS.xp+" XP bonus !":" !"));
     renderData();
@@ -1567,7 +1609,8 @@ function renderBanner(){
   else if(S.status==="slow")t="Le club ne répond pas encore. Le minuteur fonctionne, tes sessions seront envoyées dès que possible.";
   else if(S.status==="readonly")t="Tu peux voir le club mais pas y écrire avec ton accès actuel. Demande au propriétaire de la page un accès qui permet de modifier. En attendant, tes sessions sont gardées dans ce navigateur.";
   else if(S.status==="quota")t="Le club a atteint sa capacité de stockage : les nouvelles données ne sont plus enregistrées.";
-  else if(S.status==="error")t="Le club est injoignable pour le moment ("+(S.err||"erreur")+"). Le minuteur reste utilisable.";
+  else if(S.status==="error")t="Le club est injoignable pour le moment ("+(S.err||"erreur")+"). Le minuteur marche, et tes sessions sont gardées sur cet appareil jusqu'à ta prochaine visite.";
+  else if(S.retard)t="Pas de connexion : tes sessions sont gardées sur cet appareil et partiront toutes seules.";
   b.textContent=t;b.hidden=!t;
 }
 function tomatoIcon(s){return svg(`<svg class="tom-ico" width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="7.5" class="pl-fruit"/><path d="M6 5.5l4 2 4-2-1.5 3h-5z" class="pl-leaf"/></svg>`);}
@@ -2529,7 +2572,7 @@ async function boot(){
   S.user=user;if(window.__pousseToast){toast(window.__pousseToast);window.__pousseToast=null;}
   if(fb){FB.api=fb;fb.isAdmin().then(a=>{FB.admin=a;renderFeedback();renderSupport();renderAmbStats();});fb.onChange(loadFeedback);loadFeedback();}
   renderFeedback();
-  if(user){try{S.me=await user.me();S.myId=S.me.id;}catch(e){}}
+  if(user){try{S.me=await user.me();S.myId=S.me.id;store.set("pousse.qui",S.myId);}catch(e){}}
   if(db&&S.myId){
     S.db=db;S.cloud=true;
     try{const cw=await user.can("data.write");if(cw===false)S.canWrite=false;}catch(e){}
@@ -2538,15 +2581,19 @@ async function boot(){
     db.collection("members").onSnapshot(snap=>{
       const m={};snap.docs.forEach(d=>{if(d.exists)m[d.id]=normalize(d.data());});
       S.members=m;const mine=m[S.myId];
-      if(S.canWrite&&mine&&mine.updatedAt>myDoc.updatedAt)myDoc=mine;
+      const premier=!snap.metadata.fromCache&&!S.loadedMine,a=premier&&S.canWrite?attLit():null;
+      if(S.canWrite&&mine&&!essais.has(mine.updatedAt)&&mine.updatedAt>myDoc.updatedAt){if(S.loadedMine){if(recoit(mine))persist();}else{myDoc=mine;confirme=mine.updatedAt;}}
       if(!snap.metadata.fromCache&&!S.loadedMine){S.loadedMine=true;clearTimeout(slow);
         if(S.status==="loading"||S.status==="slow")S.status=S.canWrite?"cloud":"readonly";
-        if(S.canWrite&&!mine&&(localDoc.totalPomos>0||localDoc.withered>0)){myDoc=localDoc;persist();}
+        /* reprise de ce qui n'était pas parti à la dernière visite */
+        if(a&&(a.doc||a.sess.length)){const b=a.doc&&(!mine||mine.updatedAt<=a.base)?attDoc(a):mine||defaultDoc(),f=fusionne(b,a);
+          if(f||b!==mine){myDoc=f||b;myDoc.updatedAt=Math.max(myDoc.updatedAt||0,confirme);persist();}else attOublie(new Set(b.recent.map(x=>x.id)),Infinity);}
+        else if(S.canWrite&&!mine&&(localDoc.totalPomos>0||localDoc.withered>0)){myDoc=localDoc;persist();}
         if(!S.canWrite)myDoc=localDoc;
         markReady();}
       else if(ready)afterData();
       resolveProfiles();renderBanner();renderData();
-    },err=>{clearTimeout(slow);S.status="error";S.err=err&&err.code;S.cloud=false;myDoc=localDoc;markReady();renderBanner();renderData();});
+    },err=>{clearTimeout(slow);S.status="error";S.err=err&&err.code;S.cloud=false;{const a=attLit(),b=a.doc?attDoc(a):localDoc;confirme=a.base;myDoc=S.canWrite&&fusionne(b,a)||b;}markReady();renderBanner();renderData();});
     db.collection("kudos").onSnapshot(snap=>{const k={};snap.docs.forEach(d=>{if(d.exists)k[d.id]=d.data();});S.kudos=k;if(ready)checkBadges();resolveProfiles();renderData();},()=>{});
     /* Salles de groupe : on ignore (et supprime) les salles fermées, terminées, abandonnées ou des anciens groupes permanents. */
     db.collection("groups").onSnapshot(snap=>{const g={};const now=Date.now();

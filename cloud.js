@@ -61,6 +61,12 @@ function makeDb(sb) {
     doc(path) {
       const [coll, id] = path.split("/");
       return {
+        /* relire un document avant de réécrire, après une coupure */
+        get: async () => {
+          const { data, error } = await sb.from("docs").select("data").eq("coll", coll).eq("id", id).maybeSingle();
+          if (error) throw mapErr(error);
+          return data ? data.data : null;
+        },
         set: async (data) => {
           const { error } = await sb.from("docs").upsert({ coll, id, data, updated_at: new Date().toISOString() }, { onConflict: "coll,id" });
           if (error) throw mapErr(error);
