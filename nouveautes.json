@@ -1,5 +1,13 @@
 [
   {
+    "id": 5,
+    "date": "2026-12-26",
+    "titre": "Ta plante pousse même sans réseau",
+    "points": [
+      ["Corrigé", "Si la connexion coupe pendant un focus, le dessin de ta plante reste à l'écran et continue de pousser."]
+    ]
+  },
+  {
     "id": 4,
     "date": "2026-12-25",
     "titre": "Tes sessions résistent aux coupures",
