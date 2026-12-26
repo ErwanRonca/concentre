@@ -1,5 +1,15 @@
 [
   {
+    "id": 9,
+    "date": "2026-12-26",
+    "titre": "Un accueil plus simple et des finitions",
+    "points": [
+      ["Nouveau", "En arrivant, tu plantes d'abord. Les sessions à plusieurs te sont présentées après ta première réussite."],
+      ["Amélioré", "Les badges gagnés ensemble tiennent en un seul message, et chaque page s'ouvre en haut."],
+      ["Amélioré", "Les badges pas encore obtenus sont plus faciles à lire."]
+    ]
+  },
+  {
     "id": 8,
     "date": "2026-12-26",
     "titre": "Les boutons du haut répondent de nouveau",

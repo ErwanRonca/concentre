@@ -311,7 +311,7 @@ button:disabled{cursor:not-allowed}
 .special{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .special b{display:block;font-size:.88rem}
 .special small{display:block;color:var(--muted);font-size:.76rem;line-height:1.3}
-.special.locked{opacity:.5}
+.special.locked b{color:var(--muted)}
 .mini-badge{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;padding:2px 9px 2px 3px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
 .mini-badge .medal{width:20px;height:20px}
 .trophies{display:flex;gap:8px;flex-wrap:wrap}
@@ -773,8 +773,6 @@ button:disabled{cursor:not-allowed}
 .view-intro{margin:0 0 16px;color:var(--muted);font-size:.9rem;max-width:760px}
 .view-intro b{color:var(--ink)}
 .login-invite{color:var(--leaf)!important;font-weight:600}
-.onboard{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45);overflow-y:auto}
-.onboard-card{width:100%;max-width:440px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .goal .edit{margin-left:auto}
 @media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
 .login-err{color:var(--tomato)!important;margin:12px 0 0!important;min-height:1em}
@@ -973,10 +971,12 @@ window.claude={use:n=>window.__pousseCloud.then(api=>api[n]||null)};
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-function el(tag,props,...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(props||{})){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on")){n.addEventListener(k.slice(2),v);if(k==="onclick"&&v&&!/^(button|a|input|label|select)$/.test(tag)){n.tabIndex=0;n.addEventListener("keydown",e=>{if(e.target===n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.click();}});}}else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v);}for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
+function el(tag,props,...kids){const n=document.createElement(tag);for(const [k,v] of Object.entries(props||{})){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on")){n.addEventListener(k.slice(2),v);if(k==="onclick"&&v&&!/^(button|a|input|label|select)$/.test(tag)){n.tabIndex=0;n.addEventListener("keydown",e=>{if(e.target===n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.click();}});}}else if(v!==false&&v!=null)n.setAttribute(k,v===true?"":v);}for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}
+  /* une ligne cliquable est annoncée comme un bouton, sauf si elle en contient déjà */
+  if(n.tabIndex===0&&props&&props.onclick&&!/^(button|a|input|label|select)$/.test(tag)&&!n.hasAttribute("role")&&!n.querySelector("button,a,input"))n.setAttribute("role","button");return n;}
 function svg(markup){const t=document.createElement("template");t.innerHTML=markup.trim();return t.content.firstChild;}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-function toast(msg){const t=el("div",{class:"toast",text:msg});(document.querySelector("dialog[open]")||document.body).append($("toasts"));$("toasts").append(t);setTimeout(()=>t.classList.add("out"),4200);setTimeout(()=>t.remove(),4700);}
+function toast(msg){const t=el("div",{class:"toast",text:msg});(document.querySelector("dialog[open]")||document.body).append($("toasts"));$("toasts").append(t);while($("toasts").childElementCount>3)$("toasts").firstChild.remove();setTimeout(()=>t.classList.add("out"),4200);setTimeout(()=>t.remove(),4700);}
 
 /* ---------- dates ---------- */
 /* feuilles de l'écran Focus : une seule ouverte à la fois */
@@ -1168,7 +1168,8 @@ function checkBadges(noPersist){
   if(!ready)return;const e=earnedBadges(myDoc,{kudosRecv:kudosRecv(meKey())});const have=new Set(myDoc.badges);const fresh=e.filter(x=>!have.has(x));
   if(!fresh.length)return;myDoc.badges=[...myDoc.badges,...fresh];for(const b of fresh){const r=badgeBonus(b);myDoc.tomatoes=(myDoc.tomatoes||0)+r.tom;myDoc.xp=(myDoc.xp||0)+r.xp;}
   const last=myDoc.recent[0];if(last&&Date.now()-last.at<120000)last.badges=[...(last.badges||[]),...fresh].slice(0,8);
-  fresh.forEach((b,i)=>setTimeout(()=>toast("Nouveau badge : "+badgeLabel(b)+" · +"+plural(badgeBonus(b).tom,"tomate")+" et +"+badgeBonus(b).xp+" XP"),300+i*700));
+  {const g=fresh.map(badgeBonus),to=g.reduce((n,x)=>n+x.tom,0),xp=g.reduce((n,x)=>n+x.xp,0),nm=fresh.map(badgeLabel);
+    setTimeout(()=>toast((nm.length>1?nm.length+" nouveaux badges : "+nm.slice(0,2).join(", ")+(nm.length>2?" et "+plural(nm.length-2,"autre"):""):"Nouveau badge : "+nm[0])+" · +"+plural(to,"tomate")+" et +"+xp+" XP"),300);}
   if(!noPersist)persist();
 }
 function checkTrophy(){
@@ -1267,10 +1268,41 @@ function titre(sec){const t=pad(Math.floor(sec/60))+":"+pad(sec%60),v=T.phase===
   const n=v?v+" · "+TITRE:TITRE;if(document.title!==n)document.title=n;}
 let notifVue=null;
 function notifie(t,body){if(!notifOn()||!document.hidden&&document.hasFocus())return;try{if(notifVue)notifVue.close();const n=notifVue=new Notification(t,{body,tag:"concentre",silent:cfg.sound!==false});n.onclick=()=>{window.focus();location.hash="#focus";n.close();};}catch(e){}}
+/* une seule ligne dans Réglages : la page prévient sur ordinateur, le serveur sur téléphone */
+function reglageNotif(){const l=$("notif-l"),aj=pushAjout();l.hidden=!notifOk&&!pushPossible()&&!aj;$("notif").checked=TEL?!!cfg.push&&!!PU.ep:notifOn();$("notif").disabled=aj;
+  l.querySelector(".muted").textContent=!TEL?"Quand tu es sur un autre onglet ou un autre logiciel":aj?"Sur iPhone, ajoute d'abord Concentré à l'écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil »":"Même quand l'écran est éteint";}
 async function activeNotif(on){if(on&&Notification.permission!=="granted"){let p="denied";try{p=await Notification.requestPermission();}catch(e){}on=p==="granted";if(!on)toast("Ton navigateur bloque les notifications de Concentré. Tu peux les autoriser à gauche de l'adresse du site.");}
   cfg.notif=on;saveCfg();$("notif").checked=notifOn();}
+/* Téléphone : la page dort quand l'écran s'éteint, c'est donc le serveur qui prévient (sw.js, supabase-notifications.sql).
+   Tant que la base ne répond pas à push_pret, rien ne s'affiche. PU.ep = adresse de cet appareil, si le joueur a accepté. */
+const TEL=/Android|iPhone|iPad/i.test(navigator.userAgent)||/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1,PU={cle:"",ep:"",sig:""};
+const pushPossible=()=>TEL&&!!PU.cle&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+/* iPhone : seulement depuis l'app ajoutée à l'écran d'accueil */
+const pushAjout=()=>TEL&&!!PU.cle&&!("PushManager" in window)&&/iPhone|iPad|Mac/.test(navigator.userAgent)&&!navigator.standalone;
+async function pushInit(){if(!TEL||!canCloud()||!S.db.rpc)return;try{PU.cle=await S.db.rpc("push_pret",{})||"";}catch(e){return;}
+  if(pushPossible()&&cfg.push&&Notification.permission==="granted"){try{await pushAbonne();}catch(e){}}renderSettings();if(T.phase==="break")renderTimer(true);}
+async function pushAbonne(){await navigator.serviceWorker.register("sw.js");const g=await navigator.serviceWorker.ready,k=Uint8Array.from(atob(PU.cle.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+  const a=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}),j=a.toJSON();
+  await S.db.rpc("push_abonne",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});PU.ep=j.endpoint;PU.sig="";prevoir();}
+async function activePush(on){let ok=false;
+  if(on){let p=Notification.permission;if(p!=="granted")try{p=await Notification.requestPermission();}catch(e){}
+    if(p!=="granted")toast("Ton téléphone bloque les notifications de Concentré. Tu peux les autoriser dans ses réglages.");
+    else try{await pushAbonne();ok=true;}catch(e){toast("Les notifications n'ont pas pu être activées. Réessaie dans un instant.");}}
+  else{const ep=PU.ep;PU.ep="";try{const g=await navigator.serviceWorker.getRegistration(),a=g&&await g.pushManager.getSubscription();if(a)await a.unsubscribe();if(ep)await S.db.rpc("push_oublie",{p_endpoint:ep});}catch(e){}}
+  cfg.push=ok;saveCfg();renderSettings();return ok;}
+/* Ce que le serveur devra annoncer, d'après le minuteur. En solo, le pomodoro qui suit une pause attend le joueur ; en groupe, l'horaire est connu jusqu'au bout. */
+function annonces(){const L=[],sr=T.serie,n=sr?sr.n:1,g=!!T.gid;let i=sr?sr.i:1,t=T.endAt;
+  if(!(T.phase==="focus"||T.phase==="break"||T.phase==="lobby"&&T.startAt))return L;
+  const p=(g&&T.breakMin?clampMin("break",T.breakMin):breakMin())*60000;
+  const fin=()=>L.push({a:t,titre:n>1?i<n?"Pomodoro "+i+" sur "+n+" terminé":"Série terminée":"Session terminée",texte:i<n||cfg.autoBreak!==false?"C'est la pause.":"Bien joué."});
+  const repart=()=>L.push({a:t,titre:"Pause finie",texte:i<n?g?"Le pomodoro "+(i+1)+" sur "+n+" commence avec la salle.":"Ouvre Concentré pour lancer le pomodoro "+(i+1)+" sur "+n+".":"On replante ?"});
+  if(T.phase!=="break"){fin();if(i>=n&&cfg.autoBreak===false)return L;t+=p;}
+  repart();if(g)while(i<n){i++;t+=sr.min*60000;fin();t+=p;repart();}
+  return L.filter(x=>x.a>Date.now()).slice(0,20);}
+function prevoir(){if(!PU.ep||!canCloud())return;const L=annonces(),g=JSON.stringify(L.map(x=>[x.a,x.titre]));if(g===PU.sig||!L.length&&(PU.sig===""||PU.sig==="[]"))return;PU.sig=g;
+  S.db.rpc("push_prevoir",{p_endpoint:PU.ep,p_liste:L}).catch(()=>setTimeout(()=>{if(PU.sig===g)PU.sig="?";},15000));}
 /* proposé pendant les trois premières pauses au plus, tant que le navigateur n'a pas de réponse */
-const boutonNotif=()=>notifOk&&!cfg.notif&&Notification.permission==="default"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{await activeNotif(true);renderTimer(true);if(notifOn())toast("C'est noté : une notification à la fin de chaque session et de chaque pause.");},text:"Me prévenir à la fin"}):null;
+const boutonNotif=()=>pushPossible()&&!cfg.push&&Notification.permission!=="denied"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{if(await activePush(true))toast("C'est noté : ton téléphone te préviendra, même écran éteint.");renderTimer(true);},text:"Me prévenir à la fin"}):notifOk&&!cfg.notif&&Notification.permission==="default"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{await activeNotif(true);renderTimer(true);if(notifOn())toast("C'est noté : une notification à la fin de chaque session et de chaque pause.");},text:"Me prévenir à la fin"}):null;
 let wl=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wl){const k=wl=await navigator.wakeLock.request("screen");k.addEventListener("release",()=>{if(wl===k)wl=null;});}else if(!on&&wl){await wl.release();wl=null;}}catch(e){}}
 const busy=()=>T.phase==="focus"||T.phase==="lobby";
@@ -1297,7 +1329,7 @@ let ailleursVu="";
 const occupe=()=>ready&&myDoc.focusUntil>Date.now()+1000&&T.phase!=="focus";
 /* Série : T.serie={n: nombre voulu, i: pomodoro en cours ou dernier fini, min, tom: tomates gagnées, tr: objets trouvés}.
    Pauses et focus s'enchaînent seuls. Si la page dormait à la fin d'une pause (ou en mode strict, si elle est cachée), on attend le joueur : pas de focus compté sans lui. */
-const RETARD=60000,suite=()=>!!T.serie&&T.serie.i<T.serie.n;let tirageFin=null;
+const RETARD=60000,suite=()=>!!T.serie&&T.serie.i<T.serie.n;let tirageFin=null,tirageEnCours=false;
 function startFocus(){
   if(occupe()){const q=suite()?T.serie:null;toIdle();if(q){T.serie=q;saveT();renderTimer(true);}return;}
   ensureAudio();const now=Date.now(),sr=suite()?Object.assign({},T.serie,{i:T.serie.i+1}):cfg.serie>1?{n:cfg.serie,i:1,min:cfg.focus,tom:0,tr:[]}:null,min=sr?sr.min:cfg.focus;
@@ -1355,7 +1387,7 @@ function tick(){
     /* mode strict, page cachée : on laisse une minute pour revenir */
     if(T.gid&&suite()&&cfg.strict&&document.hidden&&now-T.endAt<RETARD){if(!T.appel){T.appel=1;chime();notifie("Pause finie","Reviens sur la page : le pomodoro "+(T.serie.i+1)+" commence.");}renderTimer(false);return;}
     finPause();return;}
-  renderTimer(false);
+  renderTimer(false);prevoir();
 }
 document.addEventListener("visibilitychange",()=>{if(T.phase==="break"&&suite()&&!document.hidden)wake(true);if(T.phase!=="focus")return;if(document.hidden){T.hiddenAt=Date.now();saveT();}else{wake(true);if(cfg.strict&&T.hiddenAt&&Date.now()-T.hiddenAt>GRACE)wither("Tu as quitté la page plus de 10 secondes.");else{T.hiddenAt=0;saveT();}}});
 function resumeTimer(){
@@ -1643,20 +1675,20 @@ async function processInvite(){
   return true;
 }
 function inviteCode(){return(rid()+rid()).replace(/[^a-z0-9]/g,"").slice(0,20);}
-/* Après l'inscription : expliquer une fois les sessions de groupe. */
+/* Les sessions de groupe sont présentées une fois, après une première session réussie : d'abord planter, ensuite inviter. */
 function maybeOnboard(){
-  if(!canCloud()||enSalle()||store.get("pousse.onboarded",0))return;
-  const done=()=>{store.set("pousse.onboarded",1);wrap.remove();};
-  const wrap=el("div",{class:"onboard",role:"dialog","aria-modal":"true","aria-labelledby":"onboard-title"},
-    el("div",{class:"card onboard-card"},
-      el("div",{class:"eyebrow",text:"Bienvenue"}),
-      el("h2",{id:"onboard-title",text:"Travailler à plusieurs"}),
-      el("p",{class:"muted small",style:"margin:0",text:"Crée une session de groupe et envoie le lien à tes amis. Dès que vous êtes au moins 2, tu lances : tout le monde démarre en même temps et gagne des tomates en plus (+1 toutes les 25 min). La salle disparaît à la fin de la session."}),
-      el("p",{class:"small",style:"margin:0"},el("b",{text:"Un ami t'a envoyé un lien ? "}),"Ouvre-le : tu arriveras directement dans sa salle."),
-      el("div",{class:"actions",style:"justify-content:flex-start"},
-        el("button",{class:"btn green",type:"button",onclick:()=>{done();createRoom();},text:"Créer une session de groupe"}),
-        el("button",{class:"btn",type:"button",onclick:done,text:"Plus tard"}))));
-  document.body.append(wrap);
+  if(!canCloud()||store.get("pousse.onboarded",0)||!myDoc.totalPomos)return;
+  if(myDoc.totalPomos>5){store.set("pousse.onboarded",1);return;}/* joueur déjà habitué, sur un nouvel appareil */
+  if(pris()||suite()||T.phase==="done"||view!=="focus"||tirageEnCours||document.querySelector("dialog[open]"))return;
+  store.set("pousse.onboarded",1);
+  const w=el("dialog",{class:"feuille","aria-labelledby":"onboard-title"},el("div",{class:"f-in"},
+    el("div",{class:"f-tete"},el("h2",{id:"onboard-title",text:"Et si tu invitais un ami ?"}),el("button",{type:"button",class:"f-x","data-ferme":true,"aria-label":"Fermer"},svg('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'))),
+    el("p",{text:"À plusieurs, vos plants poussent dans le même jardin et chacun gagne des tomates en plus. Tu envoies un lien, vous démarrez ensemble."}),
+    el("div",{class:"actions",style:"justify-content:flex-start"},
+      el("button",{class:"btn primary",type:"button",onclick:()=>{w.close();createRoom();},text:"Créer une session à plusieurs"}),
+      el("button",{class:"btn",type:"button","data-ferme":true,text:"Plus tard"}))));
+  w.addEventListener("close",()=>{if(w.contains($("toasts")))document.body.append($("toasts"));w.remove();});
+  document.body.append(w);w.showModal();
 }
 
 /* ---------- renders ---------- */
@@ -2135,7 +2167,7 @@ function applyTheme(t){
 function renderSettings(){renderDur();renderInventory();renderAmbStats();
   const t=themeChoice();
   document.querySelectorAll("#set-theme button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===t)));
-  $("strict").checked=!!cfg.strict;$("sound").checked=cfg.sound!==false;$("notif").checked=notifOn();$("autobreak").checked=cfg.autoBreak!==false;
+  $("strict").checked=!!cfg.strict;$("sound").checked=cfg.sound!==false;reglageNotif();$("autobreak").checked=cfg.autoBreak!==false;
   document.querySelectorAll(".preset[data-break]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.break===breakMin())));
   $("goal-val").textContent=String(myDoc.goal);
   const acc=document.querySelector(".account-btn");
@@ -2146,7 +2178,7 @@ document.querySelectorAll("#set-theme button").forEach(b=>b.addEventListener("cl
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(themeChoice()==="auto")applyTheme("auto");});
 $("goal-minus").addEventListener("click",()=>setGoal(myDoc.goal-1));
 $("goal-plus").addEventListener("click",()=>setGoal(myDoc.goal+1));
-$("notif-l").hidden=!notifOk;$("notif").addEventListener("change",e=>activeNotif(e.target.checked));
+reglageNotif();$("notif").addEventListener("change",e=>(TEL?activePush:activeNotif)(e.target.checked));
 $("sound").addEventListener("change",e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound){ensureAudio();chime(true);}});
 $("autobreak").addEventListener("change",e=>{cfg.autoBreak=e.target.checked;saveCfg();});
 document.querySelectorAll(".preset[data-break]").forEach(b=>b.addEventListener("click",()=>setDur("break",b.dataset.break)));
@@ -2154,7 +2186,7 @@ $("set-account").addEventListener("click",()=>{const acc=document.querySelector(
 
 let view="focus";const VIEWS=["focus","jardin","club","groupes","profil","boutique","retours","reglages"];
 function route(){if((location.hash||"")==="#retours"){history.replaceState(null,"",location.pathname+location.search+"#focus");setTimeout(()=>openSupport(),0);}/* l'onglet Retours est devenu la bulle de support */
-  const h=(location.hash||"").slice(1);if(view!=="retours")prevView=view;view=VIEWS.includes(h)?h:"focus";if(view==="retours")renderFeedback();if(view==="reglages")renderSettings();
+  const h=(location.hash||"").slice(1);if(view!=="retours")prevView=view;const avant=view;view=VIEWS.includes(h)?h:"focus";if(view!==avant)scrollTo({top:0,behavior:"instant"});if(view==="retours")renderFeedback();if(view==="reglages")renderSettings();
   for(const v of VIEWS)$("v-"+v).classList.toggle("on",v===view);
   ferme();
   /* trois entrées en haut ; Guildes et Communauté sont dans Ensemble, Boutique et Réglages avec le profil */
@@ -2594,12 +2626,12 @@ const JA_PLANTES=new Set(["hortrose","hortlilas","hortblanc","lupin","lupinrose"
 const JA_RARE={10:["Commun",10,"com"],50:["Rare",4,"rare"],150:["Épique",1,"epi"]};
 function jaChance(min){return Math.max(0,Math.min(.7,.15+min*.01));}
 function jaTirage(min){const c=jaChance(min);if(Math.random()>=c)return{c};const L=[["eau","10 cases d'eau",JA_EAU],...JA_EL];let t=L.reduce((a,x)=>a+JA_RARE[x[2]][1],0),r=Math.random()*t;for(const x of L){r-=JA_RARE[x[2]][1];if(r<0)return{c,k:x[0],n:x[1],p:x[2]};}return{c};}
-async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[dr.p]:null,ti=ra?ra[2]:"rien",fixe=matchMedia("(prefers-reduced-motion:reduce)").matches;
+async function jaRevele(dr){tirageEnCours=true;const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[dr.p]:null,ti=ra?ra[2]:"rien",fixe=matchMedia("(prefers-reduced-motion:reduce)").matches;
   /* les images de la carte se chargent pendant que le plant se referme en bourgeon */
   const lot=["fond.webp","cocon-"+ti+".webp","cocon-"+ti+".json",...(dr.k?[dr.k+".webp",dr.k+"-ombre.webp",dr.k+".json"]:[])],charge=Promise.all(lot.map(u=>fetch("tirage/"+u).then(r=>r.blob()))).catch(()=>{});
   const suite=await Plant.bourgeon();
   let A=null;const scene=el("canvas",{class:"tirage-scene","aria-hidden":"true"});
-  const fin=()=>{if(tirageFin===fin)tirageFin=null;if(A)A.fin();removeEventListener("keydown",ech);Plant.replante();w.classList.add("out");setTimeout(()=>w.remove(),300);},ech=e=>{if(e.key==="Escape")fin();};
+  const fin=()=>{tirageEnCours=false;if(tirageFin===fin)tirageFin=null;if(A)A.fin();removeEventListener("keydown",ech);Plant.replante();w.classList.add("out");setTimeout(()=>w.remove(),300);},ech=e=>{if(e.key==="Escape")fin();};
   const carte=el("div",{class:"tirage-carte",tabindex:"-1"},
     el("div",{class:"eyebrow",text:"Fin du focus · tirage"}),scene,
     el("div",{class:"tirage-nom tirage-suite","aria-live":"polite"},ra?el("span",{class:"tier "+ti,text:ra[0]}):null,el("b",{text:dr.k?dr.n:"Rien cette fois"})),
@@ -2609,7 +2641,7 @@ async function jaRevele(dr){const pc=Math.round(dr.c*100)+" %",ra=dr.k?JA_RARE[d
   /* toucher la carte pendant l'animation montre tout de suite la fin */
   w.addEventListener("click",e=>{if(e.target===w)fin();else if(A&&!e.target.closest("button"))A.fin();});
   await Promise.race([charge,new Promise(r=>setTimeout(r,6000))]);
-  if(T.phase==="focus")return;
+  if(T.phase==="focus"){tirageEnCours=false;return;}
   tirageFin=fin;document.body.append(w);addEventListener("keydown",ech);carte.focus({preventScroll:true});
   try{A=await tirageAnim(scene,{ti,objet:dr.k||null,base:"tirage/",fixe,surTexte:dit,debut:suite?.42:0,retard:suite?.45:0});
     if(suite){const s=Plant.socle(),r=scene.getBoundingClientRect(),c=r.width/.984,z=s.l/(.976*c);scene.style.transformOrigin="0 0";
@@ -2666,7 +2698,7 @@ async function boot(){
     db.collection("guildpub").onSnapshot(snap=>{const g={};snap.docs.forEach(d=>{if(d.exists&&d.data())g[d.id]=d.data();});S.guildpub=g;renderData();},()=>{});
   }else{S.status="local";markReady();}
   renderAll();
-  whenReady(()=>setTimeout(async()=>{if(await processInvite())return;maybeOnboard();},1500));
+  whenReady(()=>setTimeout(async()=>{pushInit();await processInvite();setInterval(maybeOnboard,2000);},1500));
 }
 boot();
 })();

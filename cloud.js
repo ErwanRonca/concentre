@@ -257,7 +257,6 @@ function newPasswordScreen(sb) {
     wrap.className = "login";
     wrap.innerHTML = `
       <form class="login-card" novalidate>
-        <div class="login-mark" aria-hidden="true">🔑</div>
         <h1>Nouveau mot de passe</h1>
         <p class="login-intro">Choisis ton nouveau mot de passe (6 caractères minimum).</p>
         <label class="login-field">Nouveau mot de passe<input name="p1" type="password" autocomplete="new-password" minlength="6" required></label>
