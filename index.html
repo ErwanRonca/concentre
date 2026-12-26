@@ -552,6 +552,10 @@ button:disabled{cursor:not-allowed}
           <span><b>Notifications</b><span class="muted small">Quand tu es sur un autre onglet ou un autre logiciel</span></span>
           <input type="checkbox" class="switch" id="notif">
         </label>
+        <label class="set-row switch-row" id="mini-l" hidden>
+          <span><b>Mini-minuteur</b><span class="muted small">Une petite fenêtre au-dessus des autres, ouverte à chaque session solo</span></span>
+          <input type="checkbox" class="switch" id="mini">
+        </label>
       </div>
       <div class="card">
         <h3>Pause</h3>
@@ -1303,6 +1307,34 @@ function prevoir(){if(!PU.ep||!canCloud())return;const L=annonces(),g=JSON.strin
   S.db.rpc("push_prevoir",{p_endpoint:PU.ep,p_liste:L}).catch(()=>setTimeout(()=>{if(PU.sig===g)PU.sig="?";},15000));}
 /* proposé pendant les trois premières pauses au plus, tant que le navigateur n'a pas de réponse */
 const boutonNotif=()=>pushPossible()&&!cfg.push&&Notification.permission!=="denied"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{if(await activePush(true))toast("C'est noté : ton téléphone te préviendra, même écran éteint.");renderTimer(true);},text:"Me prévenir à la fin"}):notifOk&&!cfg.notif&&Notification.permission==="default"&&(cfg.notifVu||0)<=3?el("button",{type:"button",class:"txt",onclick:async()=>{await activeNotif(true);renderTimer(true);if(notifOn())toast("C'est noté : une notification à la fin de chaque session et de chaque pause.");},text:"Me prévenir à la fin"}):null;
+/* Téléphone : quand on quitte l'app en pleine session, une notification fixe donne l'heure de fin (rien ne peut y défiler). Celle de fin la remplace. */
+async function enCours(on){if(!TEL||!PU.ep||!("serviceWorker" in navigator))return;
+  try{const g=PU.reg=PU.reg||await navigator.serviceWorker.getRegistration();if(!g)return;
+    if(on){if(!(T.phase==="focus"&&!cfg.strict||T.phase==="break")||T.endAt-Date.now()<15000)return;const h=new Date(T.endAt);
+      await g.showNotification(T.phase==="focus"?"Focus en cours":"Pause en cours",{body:"Fin à "+h.getHours()+" h "+pad(h.getMinutes()),tag:"concentre",silent:true,icon:"icones/icone-192.png",data:{enCours:1}});if(!document.hidden)enCours(false);}
+    else (await g.getNotifications({tag:"concentre"})).forEach(n=>{if(n.data&&n.data.enCours)n.close();});}catch(e){}}
+document.addEventListener("visibilitychange",()=>enCours(document.hidden));
+/* Ordinateur : mini-minuteur, une petite fenêtre toujours au-dessus des autres (Chrome et Edge). Le navigateur ne l'ouvre qu'après un clic.
+   MI.non : fermée par le joueur, elle ne revient pas d'elle-même avant la prochaine session. */
+const MI={w:null,non:false,cle:""},miniOk=!TEL&&"documentPictureInPicture" in window;
+const MINI_CSS=`*{box-sizing:border-box;margin:0}html,body{height:100%}body{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;padding:6px 18px 10px 14px;background:var(--surface);color:var(--ink);font-family:var(--f-body);overflow:hidden;cursor:pointer;user-select:none}
+img{height:min(96px,calc(100vh - 20px));width:auto;display:block}b{display:block;font:700 min(44px,15vw,46vh)/1.05 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}span{display:block;margin-top:2px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+i{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--leaf);transform-origin:0 50%}@media(max-height:58px){span{display:none}}@media(max-width:190px){img{display:none}body{grid-template-columns:1fr}}`;
+async function ouvreMini(){if(!miniOk||MI.w)return;let w;try{w=await documentPictureInPicture.requestWindow({width:290,height:160});}catch(e){return;}
+  const d=w.document;MI.w=w;MI.cle="";d.documentElement.lang="fr";d.title="Concentré";
+  document.querySelectorAll('link[href*="fonts.googleapis"]').forEach(l=>d.head.append(d.importNode(l,true)));
+  const st=d.createElement("style");st.textContent=MINI_CSS;d.head.append(st);
+  d.body.innerHTML='<img alt=""><div><b role="timer"></b><span></span></div><i></i>';d.body.title="Revenir à Concentré";
+  d.body.addEventListener("click",()=>{window.focus();location.hash="#focus";});
+  w.addEventListener("pagehide",()=>{if(MI.w===w){MI.w=null;MI.non=busy()||T.phase==="break";renderTimer(true);}});renderTimer(true);}
+function fermeMini(){const w=MI.w;if(w){MI.w=null;w.close();}}
+function majMini(p,part,sec){const w=MI.w;if(!w)return;if(T.phase==="idle"||w.closed){fermeMini();return;}
+  const d=w.document,q=x=>d.querySelector(x),r=getComputedStyle(document.documentElement),sr=T.serie;
+  const th=r.getPropertyValue("--surface");if(th!==MI.th||!MI.cle){MI.th=th;["surface","ink","muted","leaf","f-body","f-mono"].forEach(k=>d.documentElement.style.setProperty("--"+k,r.getPropertyValue("--"+k)));d.documentElement.style.colorScheme=jaNuit()?"dark":"light";}
+  const e=T.phase==="withered"?"f4":Plant.stade(T.phase,p),t=pad(Math.floor(sec/60))+":"+pad(sec%60),n=T.phase==="focus"?"Focus":T.phase==="break"?"Pause":T.phase==="lobby"?(T.startAt?"Ça démarre":"Salle d'attente"):T.phase==="withered"?"Ta plante a fané":"Session terminée";
+  q("b").textContent=T.phase==="done"||T.phase==="withered"?"00:00":t;q("span").textContent=n+(sr&&(T.phase==="focus"||T.phase==="break")?" · "+sr.i+" sur "+sr.n:"");q("i").style.transform="scaleX("+Math.max(0,Math.min(1,part)).toFixed(4)+")";
+  if(e!==MI.cle){MI.cle=e;Plant.image(e).then(u=>{if(MI.w===w&&MI.cle===e&&u)q("img").src=u;});}}
+const lienMini=()=>miniOk&&!cfg.strict?el("button",{type:"button",class:"txt",onclick:()=>{if(MI.w){MI.non=true;fermeMini();renderTimer(true);}else{MI.non=false;ouvreMini();}},text:MI.w?"Fermer le mini-minuteur":"Mini-minuteur"}):"";
 let wl=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wl){const k=wl=await navigator.wakeLock.request("screen");k.addEventListener("release",()=>{if(wl===k)wl=null;});}else if(!on&&wl){await wl.release();wl=null;}}catch(e){}}
 const busy=()=>T.phase==="focus"||T.phase==="lobby";
@@ -1336,6 +1368,7 @@ function startFocus(){
   if(tirageFin)tirageFin();
   T={phase:"focus",startAt:now,endAt:now+min*60000,min,label:$("task-label").value.trim().slice(0,80),cat:cfg.cat,beat:now,hiddenAt:document.hidden?now:0};if(sr)T.serie=sr;
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
+  if(cfg.mini&&!cfg.strict&&!MI.non)ouvreMini();
 }
 /* fin d'une pause : le pomodoro suivant part tout seul, sauf si la page s'est réveillée trop tard */
 function finPause(){if(T.gid&&suite()){chime();rejoint();return;}const sr=suite()?T.serie:null,tard=Date.now()-T.endAt>RETARD||cfg.strict&&document.hidden||occupe();chime();
@@ -1372,7 +1405,7 @@ const breakMin=()=>cfg.breakMin==null?5:clampMin("break",cfg.breakMin);
 /* from = fin du pomodoro (si la page était fermée, la pause part de là ; déjà écoulée, on ne la lance pas). */
 function startBreak(from,mm){ensureAudio();const now=Date.now(),m=mm?clampMin("break",mm):breakMin();const start=typeof from==="number"&&from<now?from:now;const sl=T.gid&&suite()?{gid:T.gid,gname:T.gname,n:T.n,label:T.label,cat:T.cat,breakMin:m}:null;
   if(start+m*60000<=now&&!sl){renderTimer(true);return;}T={phase:"break",startAt:start,endAt:start+m*60000,min:m,last:T.last,...(T.serie?{serie:T.serie}:{}),...sl};if(T.endAt<=now){rejoint();return;}if(suite())wake(true);saveT();renderTimer(true);}
-function toIdle(){if(busy())musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
+function toIdle(){MI.non=false;if(busy())musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
 
 function tick(){
   const now=Date.now();
@@ -1418,7 +1451,7 @@ function renderTimer(full){
   else if(T.phase==="break"){p=1;ring=1-(T.endAt-now)/(T.endAt-T.startAt);ringCls=" brk";time=T.endAt-now;}
   else if(T.phase==="done"){p=1;ring=1;}
   else if(T.phase==="withered"){p=.6;dead=true;ring=1;ringCls=" dead";}
-  const sec=Math.max(0,Math.ceil(time/1000));$("time").textContent=pad(Math.floor(sec/60))+":"+pad(sec%60);titre(sec);
+  const sec=Math.max(0,Math.ceil(time/1000));$("time").textContent=pad(Math.floor(sec/60))+":"+pad(sec%60);titre(sec);majMini(p,ring,sec);
   const key=T.phase+(dead?"d":"")+Math.round(p*200)+"|"+Math.round(ring*600)+ringCls;
   if(key!==lastPlantKey){lastPlantKey=key;
     $("ring").innerHTML=`<circle cx="150" cy="150" r="138" stroke-width="8" class="ring-track"/><circle cx="150" cy="150" r="138" stroke-width="8" class="ring-fill${ringCls}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,ring)))).toFixed(1)}" transform="rotate(-90 150 150)"/>`;pousse3d(p,dead);}
@@ -1444,7 +1477,7 @@ function renderTimer(full){
     sub.textContent=!chef?"Le chef de salle lance la session quand tout le monde est là ("+du+").":n<2?"Envoie le lien à tes amis : tu pourras lancer dès que vous serez 2.":"Tout le monde est là ? Lance : la session démarre en même temps pour tous ("+du+").";
     acts.append(...roomButtons());}
   else if(T.phase==="focus"){ph.replaceChildren(el("i",{class:"pt cat-"+(T.cat||"perso")}),T.label||catName(T.cat));sub.textContent=[T.serie?"Pomodoro "+T.serie.i+" sur "+T.serie.n:"",cfg.strict?"Reste sur cette page, ton plant pousse.":""].filter(Boolean).join(" · ");
-    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?T.gid?" Tu quittes aussi la série, les autres continuent.":" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
+    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),lienMini(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?T.gid?" Tu quittes aussi la série, les autres continuent.":" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
   else if(T.phase==="done"){const l=T.last||{};if(l.tom>0)ph.replaceChildren(tomatoIcon(18),"+"+plural(l.tom,"tomate")+" · +"+(l.xp||0)+" XP");else ph.textContent="Session terminée · +"+(l.xp||0)+" XP";
     sub.textContent=(l.tomBase===0?"Pas de tomate en dessous de 10 min. ":"")+(l.tomGroup?"Dont +"+plural(l.tomGroup,"tomate")+" de groupe. ":"")+(l.n>1?("Bonus de groupe à "+l.n+" : +"+Math.round(Math.min(.5,.1*(l.n-1))*100)+" % d'XP."):"Ta plante rejoint ton jardin et le fil de la communauté.");
     if(suite()){sub.textContent="Pomodoro "+T.serie.i+" sur "+T.serie.n+" fini pendant que la page dormait.";acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
@@ -1454,7 +1487,7 @@ function renderTimer(full){
   else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
     if(T.rate){ph.textContent="Prochain départ · "+(sr.i+1)+" sur "+sr.n;sub.textContent="Le pomodoro "+T.rate+" est parti sans toi. Tu reprends avec la salle au suivant.";}
     else if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul"+(T.gid?", pour toute la salle.":".");else if(sr)sub.textContent=plural(sr.n-(sr.r||0),"pomodoro")+(sr.r?"":" d'affilée")+" : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
-    acts.append(lienMusique());if(!T.gid)acts.append(el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:T.gid?quitteSalle:toIdle,text:T.gid?"Quitter la série":"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
+    acts.append(lienMusique(),lienMini());if(!T.gid)acts.append(el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:T.gid?quitteSalle:toIdle,text:T.gid?"Quitter la série":"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   champ(p);renderWith();
 }
 function renderWith(){const box=$("with");box.replaceChildren();if(!enSalle())return;const ids=participants(),mn=T.serie?T.serie.min:T.min;if(!ids.length)return;
@@ -2167,7 +2200,7 @@ function applyTheme(t){
 function renderSettings(){renderDur();renderInventory();renderAmbStats();
   const t=themeChoice();
   document.querySelectorAll("#set-theme button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===t)));
-  $("strict").checked=!!cfg.strict;$("sound").checked=cfg.sound!==false;reglageNotif();$("autobreak").checked=cfg.autoBreak!==false;
+  $("strict").checked=!!cfg.strict;$("sound").checked=cfg.sound!==false;reglageNotif();$("mini-l").hidden=!miniOk;$("mini").checked=!!cfg.mini;$("autobreak").checked=cfg.autoBreak!==false;
   document.querySelectorAll(".preset[data-break]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.break===breakMin())));
   $("goal-val").textContent=String(myDoc.goal);
   const acc=document.querySelector(".account-btn");
@@ -2179,6 +2212,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(the
 $("goal-minus").addEventListener("click",()=>setGoal(myDoc.goal-1));
 $("goal-plus").addEventListener("click",()=>setGoal(myDoc.goal+1));
 reglageNotif();$("notif").addEventListener("change",e=>(TEL?activePush:activeNotif)(e.target.checked));
+$("mini").addEventListener("change",e=>{cfg.mini=e.target.checked;saveCfg();if(!cfg.mini)fermeMini();if(busy()||T.phase==="break")renderTimer(true);});
 $("sound").addEventListener("change",e=>{cfg.sound=e.target.checked;saveCfg();if(cfg.sound){ensureAudio();chime(true);}});
 $("autobreak").addEventListener("change",e=>{cfg.autoBreak=e.target.checked;saveCfg();});
 document.querySelectorAll(".preset[data-break]").forEach(b=>b.addEventListener("click",()=>setDur("break",b.dataset.break)));

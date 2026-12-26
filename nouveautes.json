@@ -1,5 +1,14 @@
 [
   {
+    "id": 10,
+    "date": "2026-12-27",
+    "titre": "Un mini-minuteur sur ordinateur",
+    "points": [
+      ["Nouveau", "Sur Chrome et Edge, une petite fenêtre garde ton temps et ton plant au-dessus de tes autres logiciels. Ouvre-la avec « Mini-minuteur » pendant une session."],
+      ["Nouveau", "Dans Réglages, tu choisis si elle s'ouvre à chaque session solo. Elle est désactivée au départ."]
+    ]
+  },
+  {
     "id": 9,
     "date": "2026-12-26",
     "titre": "Un accueil plus simple et des finitions",
