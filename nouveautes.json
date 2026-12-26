@@ -1,5 +1,14 @@
 [
   {
+    "id": 11,
+    "date": "2026-12-27",
+    "titre": "Des notifications sur téléphone",
+    "points": [
+      ["Nouveau", "Ton téléphone te prévient à la fin de ta session, même écran éteint. Active « Notifications » dans Réglages."],
+      ["Nouveau", "Sur iPhone, ajoute d'abord Concentré à l'écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil »."]
+    ]
+  },
+  {
     "id": 10,
     "date": "2026-12-27",
     "titre": "Un mini-minuteur sur ordinateur",
