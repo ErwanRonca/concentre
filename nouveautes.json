@@ -1,5 +1,13 @@
 [
   {
+    "id": 8,
+    "date": "2026-12-26",
+    "titre": "Les boutons du haut répondent de nouveau",
+    "points": [
+      ["Corrigé", "Sur l'accueil, l'image du plant bloquait Nouveautés et la boutique sur téléphone, et le menu sur ordinateur."]
+    ]
+  },
+  {
     "id": 7,
     "date": "2026-12-26",
     "titre": "Les séries marchent aussi à plusieurs",

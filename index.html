@@ -851,6 +851,8 @@ button:disabled{cursor:not-allowed}
 .en-focus .foyer .ringbox{height:min(42vh,410px)}
 /* à plusieurs : les parcelles se touchent, en carré. --k rangs vers le fond, --d décalage pour rester centré */
 #champ.champ{--h:min((42vh + .9vh*var(--k))/(1 + .225*var(--k)),380px,(min(100vw,1060px) - 44px)*583/(502 + 248*var(--k)));height:calc(var(--h));margin:calc(var(--h)*(.225*var(--k) - .3*(1 - var(--p)))) 0 16px;transform:translateX(calc(var(--h)*.4245*var(--d)));transition:transform .5s ease-out}
+/* le haut transparent des images passe par-dessus le menu : il ne doit jamais capter les appuis */
+#champ{pointer-events:none}.etiq li{pointer-events:auto}
 .voisins,.etiq{display:none}.champ .voisins,.champ .etiq{display:block;position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .voisins img{position:absolute;width:100%;height:100%;left:calc(47.6%*var(--x));top:calc(-22.47%*var(--y));user-select:none}.voisins .neuf{animation:parcelle .6s ease-out}@keyframes parcelle{from{opacity:0;transform:translateY(-9%)}}
 .etiq li{position:absolute;left:calc(50% + 47.6%*var(--x));top:calc(95% - 22.47%*var(--y));transform:translate(-50%,-30%);display:flex;align-items:center;gap:6px;max-width:max(92px,calc(var(--h)*.43 + (2 - var(--k))*60px));padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0003;font-size:.86rem;font-weight:600;line-height:1.2;white-space:nowrap}
