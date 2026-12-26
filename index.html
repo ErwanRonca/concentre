@@ -1206,7 +1206,9 @@ function pousse3d(p,dead){const b=$("pl3");if(b&&window.Plant)Plant.montre(b,T.p
    Celui qui arrête a un plant fané. vus = ceux qu'on a déjà vus en focus dans cette salle. */
 const vus=new Set();let champCle="";
 function champ(p){const b=$("champ"),v=$("voisins"),e=$("etiq");if(!b||!window.Plant||!Plant.stade)return;
-  const r=busy()&&T.gid&&S.groups[T.gid],tous=r?participants().filter(id=>!isMe(id)):[],max=8,ids=tous.slice(0,max),n=ids.length+1,on=n>1&&view==="focus",foc=T.phase==="focus";
+  const r=enSalle()&&S.groups[T.gid],
+    /* série : qui abandonne quitte la salle ; son plant fané reste jusqu'à la fin de ce pomodoro */
+    tous=r?Object.keys(r.members||{}).filter(id=>!isMe(id)&&(r.members[id]>0||T.phase==="focus"&&vus.has(T.gid+T.startAt+id))):[],max=8,ids=tous.slice(0,max),n=ids.length+1,on=n>1&&view==="focus",foc=T.phase==="focus";
   b.classList.toggle("champ",on);if(!on){if(champCle){champCle="";v.replaceChildren();e.replaceChildren();}return;}
   const st=Plant.stade(T.phase,p),parti=id=>{const g=(S.members[id]||{}).focusGid,k=T.gid+T.startAt+id;if(g===T.gid)vus.add(k);return foc&&p<.97&&vus.has(k)&&g!==T.gid;};
   const[A,B]=n<3?[2,1]:n<5?[2,2]:n<7?[3,2]:[3,3],K=[];for(let a=0;a<A;a++)for(let q=0;q<B;q++)if(a||q)K.push({x:a-q,y:a+q,c:a&&q?1:0});K.sort((u,w)=>u.y-w.y||Math.abs(u.x)-Math.abs(w.x)||w.x-u.x);
@@ -1222,7 +1224,7 @@ function champ(p){const b=$("champ"),v=$("voisins"),e=$("etiq");if(!b||!window.P
   e.replaceChildren(...[{id:meKey(),x:0,y:0},...pris].map(o=>{const li=el("li",{class:[o.f?"parti":"",o.c?"haut":""].filter(Boolean).join(" ")||null,title:nameOf(o.id)},avatar(o.id,"sm"),r.by===o.id?el("span",{class:"chef-star",title:"Chef de salle","aria-label":"Chef de salle",text:"★"}):null,el("span",{class:"nom",text:(isMe(o.id)?"Toi":nameOf(o.id))+(o.f?" · arrêté":"")}),vire&&!serre&&!isMe(o.id)?el("button",{type:"button",class:"kick","aria-label":"Retirer "+nameOf(o.id)+" de la salle",title:"Retirer de la salle",onclick:()=>kickMember(o.id),text:"×"}):null);li.style.setProperty("--x",o.x);li.style.setProperty("--y",o.y);
     /* au fond, l'étiquette se pose au-dessus du plant : devant, elle cacherait celui du voisin */
     li.style.setProperty("--t",([273,261,215,176,122,76,50,49,49][+st[1]]/5.83-1).toFixed(1));return li;}));}
-addEventListener("resize",()=>{if(T.gid&&busy()){lastPlantKey="";renderTimer(true);}});
+addEventListener("resize",()=>{if(enSalle()){lastPlantKey="";renderTimer(true);}});
 function miniPlant(ok,title){return el("img",{class:"mini",src:"plante/"+(ok?"ok":"ko")+".webp",alt:title,title,width:44,height:60});}
 
 /* ---------- timer ---------- */
@@ -1270,6 +1272,9 @@ const boutonNotif=()=>notifOk&&!cfg.notif&&Notification.permission==="default"&&
 let wl=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wl){const k=wl=await navigator.wakeLock.request("screen");k.addEventListener("release",()=>{if(wl===k)wl=null;});}else if(!on&&wl){await wl.release();wl=null;}}catch(e){}}
 const busy=()=>T.phase==="focus"||T.phase==="lobby";
+/* enSalle : dans une salle, pauses d'une série de groupe comprises (T.gid ne reste en pause que dans ce cas). pris : pas libre pour une autre session. */
+const enSalle=()=>!!T.gid&&(busy()||T.phase==="break"),pris=()=>busy()||enSalle();
+const foisMin=(n,min)=>(n>1?n+"\u00a0×\u00a0":"")+min+"\u00a0min",finSalle=r=>r.fin||r.endAt||0;
 
 /* T.dev identifie l'onglet qui mène la session ; le compte garde le même code, pour reprendre ou arrêter depuis un autre appareil. */
 function markFocusing(){T.dev=rid();saveT();whenReady(()=>{myDoc.focusUntil=T.endAt;myDoc.focusMin=T.min;myDoc.focusCat=T.cat||"";myDoc.focusDev=T.dev;myDoc.focusSerie=T.serie?Object.assign({},T.serie,{end:T.endAt}):null;myDoc.focusLabel=T.label||"";myDoc.focusGid=T.gid||"";persist();renderData();});}
@@ -1279,7 +1284,7 @@ function repriseIci(){
   if(!ailleurs()||!ailleursMin())return;ensureAudio();const now=Date.now(),end=myDoc.focusUntil,min=ailleursMin(),gid=myDoc.focusGid,r=gid&&S.groups[gid];
   T={phase:"focus",startAt:end-min*60000,endAt:end,min,label:myDoc.focusLabel||"",cat:myDoc.focusCat||(r&&r.cat)||cfg.cat,beat:now,hiddenAt:0};
   if(gid){T.gid=gid;T.n=r?Math.max(1,memberIdsOf(r).length):1;T.gname=(r&&r.name)||"";if(r)T.breakMin=r.breakMin;}
-  const sr=myDoc.focusSerie;if(sr&&sr.end===end&&sr.i<=sr.n)T.serie={n:sr.n,i:sr.i,min:sr.min,tom:sr.tom||0,tr:(sr.tr||[]).slice()};
+  const sr=myDoc.focusSerie;if(sr&&sr.end===end&&sr.i<=sr.n)T.serie={n:sr.n,i:sr.i,min:sr.min,tom:sr.tom||0,r:sr.r||0,tr:(sr.tr||[]).slice()};
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
 }
 function arretAilleurs(){if(!ailleurs())return;myDoc.focusFini=myDoc.focusUntil;myDoc.focusUntil=0;myDoc.focusLabel="";myDoc.focusGid="";persist();renderTimer(true);renderData();}
@@ -1299,26 +1304,40 @@ function startFocus(){
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
 }
 /* fin d'une pause : le pomodoro suivant part tout seul, sauf si la page s'est réveillée trop tard */
-function finPause(){const sr=suite()?T.serie:null,tard=Date.now()-T.endAt>RETARD||cfg.strict&&document.hidden||occupe();chime();
+function finPause(){if(T.gid&&suite()){chime();rejoint();return;}const sr=suite()?T.serie:null,tard=Date.now()-T.endAt>RETARD||cfg.strict&&document.hidden||occupe();chime();
   if(sr&&!tard){startFocus();notifie("C'est reparti","Pomodoro "+T.serie.i+" sur "+T.serie.n+".");return;}
   toIdle();if(sr){T.serie=sr;saveT();renderTimer(true);notifie("Pause finie","Ta série t'attend.");}else notifie("Pause finie","On replante ?");}
+/* Série de groupe : l'horaire est le même pour tous (T.endAt = fin de la pause = départ du suivant), donc aucun appareil n'attend les autres.
+   Réveil trop tardif : le pomodoro en cours est manqué, on attend le suivant avec la salle. */
+function rejoint(){const now=Date.now(),o=T,pas=(o.serie.min+clampMin("break",o.breakMin))*60000;let t=o.endAt,i=o.serie.i+1;
+  if(occupe()){toIdle();return;}
+  if(now-t<=RETARD){const n=participants().length||o.n||1,sr=Object.assign({},o.serie,{i});if(tirageFin)tirageFin();
+    T={phase:"focus",startAt:t,endAt:t+sr.min*60000,min:sr.min,label:o.label||"",cat:o.cat,beat:now,hiddenAt:document.hidden?now:0,gid:o.gid,gname:o.gname,breakMin:o.breakMin,n,serie:sr};
+    saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);notifie("C'est reparti","Pomodoro "+i+" sur "+sr.n+".");return;}
+  const i0=i;while(t<=now&&i<=o.serie.n){t+=pas;i++;}
+  if(i>o.serie.n){quitteSalle();toast("La série de la salle s'est finie sans toi.");return;}
+  T=Object.assign({},o,{phase:"break",startAt:now,endAt:t,rate:i-1,serie:Object.assign({},o.serie,{i:i-1,r:(o.serie.r||0)+i-i0})});saveT();wake(true);renderTimer(true);}
+function quitteSalle(){const g=T.gid;toIdle();if(g)quitRoom(g);}
 function participants(){const r=T.gid&&S.groups[T.gid];return r?memberIdsOf(r):[];}
 function completeFocus(){musicAuto(false);
   const gid=T.gid,end=T.endAt;const n=gid?Math.max(1,T.n||participants().length):1;
   const s=recordSession({ok:true,end,min:T.min,label:T.label,cat:T.cat,gid,gname:T.gname,n});
   const sr=T.serie,rb=gid?T.breakMin:undefined;if(sr){sr.tom+=s.tom||0;const o=s.trouve&&(s.trouve==="eau"?"10 cases d'eau":(JA_EL.find(x=>x[0]===s.trouve)||[])[1]);if(o)sr.tr.push(o);}/* une session de groupe a sa propre durée de pause */
-  T={phase:"done",last:s,breakMin:rb};if(sr)T.serie=sr;const pause=cfg.autoBreak!==false||suite();saveT();if(!suite())wake(false);chime();cfg.notifVu=(cfg.notifVu||0)+1;saveCfg();
+  const encore=!!gid&&suite(),salle=encore?{gid,gname:T.gname,n,label:T.label,cat:T.cat}:{};
+  T={phase:"done",last:s,breakMin:rb,...salle};if(sr)T.serie=sr;const pause=cfg.autoBreak!==false||suite();saveT();if(!suite())wake(false);chime();cfg.notifVu=(cfg.notifVu||0)+1;saveCfg();
   notifie(sr?suite()?"Pomodoro "+sr.i+" sur "+sr.n+" terminé":"Série terminée":"Session terminée",(s.tom?"+"+plural(s.tom,"tomate")+" · ":"")+"+"+(s.xp||0)+" XP."+(pause?" C'est la pause.":""));
   if(pause)startBreak(end,rb);else renderTimer(true);
-  if(gid)closeRoom(gid);
+  if(gid&&!encore)closeRoom(gid);
 }
 /* Passage salle d'attente → focus : on fige le nombre de participants (personne ne peut plus entrer). */
 function lobbyToFocus(now){const r=S.groups[T.gid];if(r){T.n=memberIdsOf(r).length;T.gname=r.name||"";}T.phase="focus";T.beat=now;T.hiddenAt=0;musicAuto(true);}
-function wither(reason){const m=Math.min(T.min,(Date.now()-T.startAt)/60000);const s=recordSession({ok:false,end:T.endAt,min:m,label:T.label,cat:T.cat,gid:T.gid,gname:T.gname});musicAuto(false);T={phase:"withered",last:s,reason};saveT();wake(false);renderTimer(true);}
+const serieSalle=r=>r.serie>1?{n:clampMin("serie",r.serie),i:1,min:r.min,tom:0,tr:[]}:undefined;
+function wither(reason){const m=Math.min(T.min,(Date.now()-T.startAt)/60000);const s=recordSession({ok:false,end:T.endAt,min:m,label:T.label,cat:T.cat,gid:T.gid,gname:T.gname});musicAuto(false);if(T.gid&&T.serie)quitRoom(T.gid);T={phase:"withered",last:s,reason};saveT();wake(false);renderTimer(true);}
 /* Pause après un pomodoro : 2, 5 ou 10 min selon les réglages (5 par défaut), quelle que soit la durée du focus. */
 const breakMin=()=>cfg.breakMin==null?5:clampMin("break",cfg.breakMin);
 /* from = fin du pomodoro (si la page était fermée, la pause part de là ; déjà écoulée, on ne la lance pas). */
-function startBreak(from,mm){ensureAudio();const now=Date.now(),m=mm?clampMin("break",mm):breakMin();const start=typeof from==="number"&&from<now?from:now;if(start+m*60000<=now){renderTimer(true);return;}T={phase:"break",startAt:start,endAt:start+m*60000,min:m,last:T.last,...(T.serie?{serie:T.serie}:{})};if(suite())wake(true);saveT();renderTimer(true);}
+function startBreak(from,mm){ensureAudio();const now=Date.now(),m=mm?clampMin("break",mm):breakMin();const start=typeof from==="number"&&from<now?from:now;const sl=T.gid&&suite()?{gid:T.gid,gname:T.gname,n:T.n,label:T.label,cat:T.cat,breakMin:m}:null;
+  if(start+m*60000<=now&&!sl){renderTimer(true);return;}T={phase:"break",startAt:start,endAt:start+m*60000,min:m,last:T.last,...(T.serie?{serie:T.serie}:{}),...sl};if(T.endAt<=now){rejoint();return;}if(suite())wake(true);saveT();renderTimer(true);}
 function toIdle(){if(busy())musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
 
 function tick(){
@@ -1326,18 +1345,22 @@ function tick(){
   if(T.phase==="lobby"){if(!T.startAt){syncRoom();}else if(now>=T.startAt){lobbyToFocus(now);saveT();wake(true);chime(true);markFocusing();renderTimer(true);return;}}
   else if(T.phase==="idle"){const k=ailleurs()?myDoc.focusUntil+":"+Math.ceil((myDoc.focusUntil-now)/60000):"";if(k!==ailleursVu){ailleursVu=k;renderTimer(true);return;}}
   else if(T.phase==="focus"){
-    if(perdue()){const fini=myDoc.focusFini===T.endAt;toIdle();wake(false);toast(fini?"Session terminée depuis un autre appareil.":"Session reprise sur un autre appareil.");return;}
+    if(perdue()){const fini=myDoc.focusFini===T.endAt;if(fini&&T.gid&&suite())quitRoom(T.gid);toIdle();wake(false);toast(fini?"Session terminée depuis un autre appareil.":"Session reprise sur un autre appareil.");return;}
     if(cfg.strict&&document.hidden&&T.hiddenAt&&now-T.hiddenAt>GRACE){wither("Tu as quitté la page plus de 10 secondes.");return;}
     if(now>=T.endAt){completeFocus();return;}
     if(now-T.beat>2000){T.beat=now;saveT();}
-  }else if(T.phase==="break"&&now>=T.endAt){finPause();return;}
+  }else if(T.phase==="break"&&now>=T.endAt){
+    /* mode strict, page cachée : on laisse une minute pour revenir */
+    if(T.gid&&suite()&&cfg.strict&&document.hidden&&now-T.endAt<RETARD){if(!T.appel){T.appel=1;chime();notifie("Pause finie","Reviens sur la page : le pomodoro "+(T.serie.i+1)+" commence.");}renderTimer(false);return;}
+    finPause();return;}
   renderTimer(false);
 }
-document.addEventListener("visibilitychange",()=>{if(T.phase!=="focus")return;if(document.hidden){T.hiddenAt=Date.now();saveT();}else{wake(true);if(cfg.strict&&T.hiddenAt&&Date.now()-T.hiddenAt>GRACE)wither("Tu as quitté la page plus de 10 secondes.");else{T.hiddenAt=0;saveT();}}});
+document.addEventListener("visibilitychange",()=>{if(T.phase==="break"&&suite()&&!document.hidden)wake(true);if(T.phase!=="focus")return;if(document.hidden){T.hiddenAt=Date.now();saveT();}else{wake(true);if(cfg.strict&&T.hiddenAt&&Date.now()-T.hiddenAt>GRACE)wither("Tu as quitté la page plus de 10 secondes.");else{T.hiddenAt=0;saveT();}}});
 function resumeTimer(){
   const now=Date.now();
   if(T.phase==="focus"){const gap=now-(T.beat||T.startAt);if(cfg.strict&&gap>15000)wither("La page a été fermée pendant la session.");else if(now>=T.endAt)completeFocus();}
-  else if(T.phase==="lobby"&&T.startAt){if(now>=T.endAt)T={phase:"idle"};else if(now>=T.startAt)lobbyToFocus(now);}
+  else if(T.phase==="lobby"&&T.startAt){if(now>=T.endAt){if(T.serie){T.phase="break";T.breakMin=clampMin("break",T.breakMin);T.endAt+=T.breakMin*60000;T.serie.r=1;rejoint();}else T={phase:"idle"};}else if(now>=T.startAt)lobbyToFocus(now);}
+  else if(T.phase==="break"&&now>=T.endAt&&T.gid&&suite())rejoint();
   else if(T.phase==="break"&&now>=T.endAt)T=suite()?{phase:"idle",serie:T.serie}:{phase:"idle"};
 }
 
@@ -1380,14 +1403,14 @@ function renderTimer(full){
     if(suite()){ph.textContent="Série en attente · "+T.serie.i+" sur "+T.serie.n;sub.textContent="Le pomodoro suivant n'est pas parti tout seul. Reprends quand tu veux.";
       acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
     else acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Planter"}));
-    const jr=canCloud()?joinableGuildRooms()[0]:null;if(jr)acts.append(el("button",{class:"btn green",onclick:()=>joinGuildRoom(jr.id),text:"Rejoindre « "+((S.guilds[jr.guild]||{}).name||"ta guilde")+" » · "+jr.min+" min"}));}
-  else if(T.phase==="lobby"&&T.startAt){ph.textContent="Ça démarre !";sub.textContent="Tout le monde démarre en même temps : "+T.min+" min de focus.";const sb=soundButton();if(sb)acts.append(sb);}
+    const jr=canCloud()?joinableGuildRooms()[0]:null;if(jr)acts.append(el("button",{class:"btn green",onclick:()=>joinGuildRoom(jr.id),text:"Rejoindre « "+((S.guilds[jr.guild]||{}).name||"ta guilde")+" » · "+foisMin(jr.serie||1,jr.min)}));}
+  else if(T.phase==="lobby"&&T.startAt){ph.textContent="Ça démarre !";sub.textContent="Tout le monde démarre en même temps : "+foisMin(T.serie?T.serie.n:1,T.min)+" de focus.";const sb=soundButton();if(sb)acts.append(sb);}
   else if(T.phase==="lobby"){const n=participants().length;ph.textContent="Salle d'attente · "+plural(n,"présent");
-    const chef=isChef(S.groups[T.gid]);
-    sub.textContent=!chef?"Le chef de salle lance la session quand tout le monde est là ("+T.min+" min).":n<2?"Envoie le lien à tes amis : tu pourras lancer dès que vous serez 2.":"Tout le monde est là ? Lance : la session démarre en même temps pour tous ("+T.min+" min).";
+    const sl=S.groups[T.gid],chef=isChef(sl),ns=sl&&sl.serie||1,du=foisMin(ns,T.min)+(ns>1?", pauses de "+roomBreak(sl)+"\u00a0min":"");
+    sub.textContent=!chef?"Le chef de salle lance la session quand tout le monde est là ("+du+").":n<2?"Envoie le lien à tes amis : tu pourras lancer dès que vous serez 2.":"Tout le monde est là ? Lance : la session démarre en même temps pour tous ("+du+").";
     acts.append(...roomButtons());}
   else if(T.phase==="focus"){ph.replaceChildren(el("i",{class:"pt cat-"+(T.cat||"perso")}),T.label||catName(T.cat));sub.textContent=[T.serie?"Pomodoro "+T.serie.i+" sur "+T.serie.n:"",cfg.strict?"Reste sur cette page, ton plant pousse.":""].filter(Boolean).join(" · ");
-    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
+    const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?T.gid?" Tu quittes aussi la série, les autres continuent.":" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
   else if(T.phase==="done"){const l=T.last||{};if(l.tom>0)ph.replaceChildren(tomatoIcon(18),"+"+plural(l.tom,"tomate")+" · +"+(l.xp||0)+" XP");else ph.textContent="Session terminée · +"+(l.xp||0)+" XP";
     sub.textContent=(l.tomBase===0?"Pas de tomate en dessous de 10 min. ":"")+(l.tomGroup?"Dont +"+plural(l.tomGroup,"tomate")+" de groupe. ":"")+(l.n>1?("Bonus de groupe à "+l.n+" : +"+Math.round(Math.min(.5,.1*(l.n-1))*100)+" % d'XP."):"Ta plante rejoint ton jardin et le fil de la communauté.");
     if(suite()){sub.textContent="Pomodoro "+T.serie.i+" sur "+T.serie.n+" fini pendant que la page dormait.";acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
@@ -1395,13 +1418,14 @@ function renderTimer(full){
   else if(T.phase==="withered"){ph.textContent="Ta plante a fané";sub.textContent=T.reason||"";
     acts.append(el("button",{class:"btn primary",onclick:toIdle,text:"Replanter"}));}
   else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
-    if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul.";else if(sr)sub.textContent=plural(sr.n,"pomodoro")+" d'affilée : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
-    acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:toIdle,text:"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
+    if(T.rate){ph.textContent="Prochain départ · "+(sr.i+1)+" sur "+sr.n;sub.textContent="Le pomodoro "+T.rate+" est parti sans toi. Tu reprends avec la salle au suivant.";}
+    else if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul"+(T.gid?", pour toute la salle.":".");else if(sr)sub.textContent=plural(sr.n-(sr.r||0),"pomodoro")+(sr.r?"":" d'affilée")+" : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
+    acts.append(lienMusique());if(!T.gid)acts.append(el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:T.gid?quitteSalle:toIdle,text:T.gid?"Quitter la série":"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   champ(p);renderWith();
 }
-function renderWith(){const box=$("with");box.replaceChildren();if(!busy()||!T.gid)return;const ids=participants();if(!ids.length)return;
+function renderWith(){const box=$("with");box.replaceChildren();if(!enSalle())return;const ids=participants(),mn=T.serie?T.serie.min:T.min;if(!ids.length)return;
   const vu=$("champ").classList.contains("champ"),serre=vu&&$("etiq").classList.contains("serre");
-  box.append(...(vu&&!serre?[]:[peopleList(S.groups[T.gid],ids)]),el("span",{text:ids.length>1?("Vous êtes "+ids.length+" · "+(groupTomato(ids.length,T.min)?"+"+plural(groupTomato(ids.length,T.min),"tomate")+" de groupe et ":"")+"+"+Math.round(Math.min(.5,.1*(ids.length-1))*100)+" % d'XP"):"En attente des autres…"}));}
+  box.append(...(vu&&!serre?[]:[peopleList(S.groups[T.gid],ids)]),el("span",{text:ids.length>1?("Vous êtes "+ids.length+" · "+(groupTomato(ids.length,mn)?"+"+plural(groupTomato(ids.length,mn),"tomate")+" de groupe et ":"")+"+"+Math.round(Math.min(.5,.1*(ids.length-1))*100)+" % d'XP"):T.serie&&T.phase!=="lobby"?"Les autres ont quitté la salle, ta série continue.":"En attente des autres…"}));}
 
 /* ---------- people ---------- */
 function allMembers(){const m=Object.assign({},S.members);m[meKey()]=myDoc;return m;}
@@ -1464,26 +1488,26 @@ function myGroups(){return Object.entries(S.groups).filter(([,g])=>g.members&&g.
 const COUNTDOWN=5000,MIN_ROOM=2;
 const INVITE_KEY="pousse.invite";
 const roomUrl=(id,code)=>location.origin+location.pathname+"#rejoindre/"+id+"."+code;
-function myRoom(){return T.gid&&busy()?S.groups[T.gid]||null:null;}
+function myRoom(){return enSalle()?S.groups[T.gid]||null:null;}
 /* guildId : salle de guilde, visible et ouverte à tous les membres de la guilde (pas besoin d'envoyer le lien). */
 async function createRoom(guildId){
   if(!canCloud()){toast("Les sessions de groupe ont besoin d'un compte : connecte-toi dans Réglages.");return;}
-  if(busy()){toast("Termine d'abord ta session en cours.");return;}
+  if(pris()){toast("Termine d'abord ta session en cours.");return;}
   const gu=typeof guildId==="string"?S.guilds[guildId]:null;
   ensureAudio();const id=rid(),now=Date.now();const label=$("task-label").value.trim().slice(0,80);
-  const r={name:gu?gu.name:"Session de "+((S.me&&S.me.name)||"groupe"),by:S.myId,at:now,members:{[S.myId]:now},invite:inviteCode(),min:cfg.focus,breakMin:breakMin(),label,cat:cfg.cat};
+  const r={name:gu?gu.name:"Session de "+((S.me&&S.me.name)||"groupe"),by:S.myId,at:now,members:{[S.myId]:now},invite:inviteCode(),min:cfg.focus,breakMin:breakMin(),serie:cfg.serie,label,cat:cfg.cat};
   if(gu)r.guild=guildId;
   const ms=ownMusic();if(ms)r.music=ms;/* la playlist du chef est proposée à la salle */
   S.groups=Object.assign({},S.groups,{[id]:r});
   if(!(await dbSet("groups/"+id,r))){const g=Object.assign({},S.groups);delete g[id];S.groups=g;return;}
-  T={phase:"lobby",gid:id,min:r.min,label,cat:r.cat,since:now};saveT();
+  T={phase:"lobby",gid:id,min:r.min,breakMin:r.breakMin,label,cat:r.cat,since:now};saveT();
   location.hash="#focus";renderTimer(true);renderData();
   if(gu)toast("Session lancée dans « "+gu.name+" » : les membres de la guilde la voient et peuvent la rejoindre.");else shareRoom(id,true);
 }
 /* Rejoindre la salle d'une de ses guildes, sans lien (le code est lisible par les membres de la guilde). */
 async function joinGuildRoom(id){
   const r=S.groups[id];if(!r||!canCloud())return;
-  if(busy()){if(T.gid===id){location.hash="#focus";return;}toast("Termine d'abord ta session en cours.");return;}
+  if(pris()){if(T.gid===id){location.hash="#focus";return;}toast("Termine d'abord ta session en cours.");return;}
   try{await S.db.rpc("join_group",{p_gid:id,p_code:r.invite});ensureAudio();
     S.groups=Object.assign({},S.groups,{[id]:Object.assign({},r,{members:Object.assign({},r.members,{[S.myId]:Date.now()})})});
     T={phase:"lobby",gid:id,min:r.min,label:r.label||"",cat:r.cat||"perso",breakMin:r.breakMin,since:Date.now()};saveT();
@@ -1493,7 +1517,7 @@ async function joinGuildRoom(id){
 /* Copie (ou partage sur téléphone) le lien de la salle. auto = juste après la création, sans fenêtre de secours. */
 async function shareRoom(id,auto){
   const r=S.groups[id];if(!r||!r.invite)return;
-  const url=roomUrl(id,r.invite);const text="Rejoins ma session de groupe sur Concentré ("+r.min+" min, on démarre ensemble) :";
+  const url=roomUrl(id,r.invite);const text="Rejoins ma session de groupe sur Concentré ("+foisMin(r.serie||1,r.min)+", on démarre ensemble) :";
   if(!auto&&navigator.share&&matchMedia("(pointer: coarse)").matches){try{await navigator.share({title:"Concentré",text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
   try{await navigator.clipboard.writeText(text+" "+url);toast("Lien copié : colle-le à tes amis (WhatsApp, Discord…).");}
   catch(e){if(!auto)window.prompt("Copie ce lien :",url);}
@@ -1501,9 +1525,9 @@ async function shareRoom(id,auto){
 async function launchRoom(){
   const r=myRoom();if(!r||T.startAt||!isChef(r))return;
   if(memberIdsOf(r).length<MIN_ROOM){toast("Il faut être au moins "+MIN_ROOM+" dans la salle pour lancer.");return;}
-  ensureAudio();const startAt=Date.now()+COUNTDOWN,endAt=startAt+r.min*60000;
-  if(!(await dbUpdate("groups/"+T.gid,{startAt,endAt})))return;
-  S.groups=Object.assign({},S.groups,{[T.gid]:Object.assign({},r,{startAt,endAt})});syncRoom();
+  ensureAudio();const startAt=Date.now()+COUNTDOWN,endAt=startAt+r.min*60000,n=clampMin("serie",r.serie||1),fin=endAt+(n-1)*(r.min+roomBreak(r))*60000;/* endAt : premier pomodoro ; fin : toute la série */
+  if(!(await dbUpdate("groups/"+T.gid,{startAt,endAt,fin})))return;
+  S.groups=Object.assign({},S.groups,{[T.gid]:Object.assign({},r,{startAt,endAt,fin})});syncRoom();
 }
 /* Aligne la salle d'attente sur la salle partagée : lancement, départ des autres, salle fermée. */
 function syncRoom(){
@@ -1512,7 +1536,7 @@ function syncRoom(){
   if(!r||!(r.members&&r.members[S.myId]>0)){if(now-(T.since||0)>10000){toast("Tu n'es plus dans la salle : elle a été fermée ou le chef t'a retiré.");toIdle();}return;}
   if(r.startAt&&!T.startAt){
     if(now>r.startAt+30000){toast("La session a démarré sans toi.");quitRoom(T.gid);toIdle();return;}
-    Object.assign(T,{startAt:r.startAt,endAt:r.endAt,min:r.min,breakMin:r.breakMin,label:r.label||"",cat:r.cat||"perso"});saveT();chime(true);renderTimer(true);renderData();return;}
+    Object.assign(T,{startAt:r.startAt,endAt:r.endAt,serie:serieSalle(r),min:r.min,breakMin:r.breakMin,label:r.label||"",cat:r.cat||"perso"});saveT();chime(true);renderTimer(true);renderData();return;}
   if(!r.startAt&&(T.min!==r.min||T.breakMin!==r.breakMin||T.label!==(r.label||""))){Object.assign(T,{min:r.min,breakMin:r.breakMin,label:r.label||"",cat:r.cat||"perso"});saveT();renderTimer(true);}
 }
 /* Se retirer d'une salle (fonction leave_group : après coup on ne voit plus la salle, une mise à jour normale serait refusée). */
@@ -1538,15 +1562,17 @@ function roomButtons(){
 function roomCard(){
   const r=myRoom();if(!r)return null;const ids=memberIdsOf(r);const now=Date.now();
   let status;
-  if(T.phase==="focus")status=el("span",{class:"tag live",text:"en cours · encore "+Math.max(1,Math.ceil((T.endAt-now)/60000))+" min"});
+  const sr=T.serie,ou=sr&&T.startAt?sr.i+" sur "+sr.n+" · ":"";
+  if(T.phase==="break")status=el("span",{class:"tag soon",text:"pause · reprise dans "+Math.max(1,Math.ceil((T.endAt-now)/60000))+" min"});
+  else if(T.phase==="focus")status=el("span",{class:"tag live",text:ou+"en cours · encore "+Math.max(1,Math.ceil((T.endAt-now)/60000))+" min"});
   else if(T.startAt)status=el("span",{class:"tag soon",text:"démarre dans "+Math.max(0,Math.ceil((T.startAt-now)/1000))+" s"});
   else status=el("span",{class:"tag soon",text:"salle d'attente"});
   return el("div",{class:"gs"},
     el("div",{class:"gs-top"},el("b",{text:r.name||"Session de groupe"}),status),
-    el("div",{class:"small"},r.min+" min de focus · "+roomBreak(r)+" min de pause"+(r.label?" · ":""),r.label?el("i",{text:r.label}):null," ",el("span",{class:"tag cat cat-"+(r.cat||"perso"),text:catName(r.cat)})),
+    el("div",{class:"small"},foisMin(r.serie||1,r.min)+" de focus · "+roomBreak(r)+" min de pause"+(r.label?" · ":""),r.label?el("i",{text:r.label}):null," ",el("span",{class:"tag cat cat-"+(r.cat||"perso"),text:catName(r.cat)})),
     el("div",{class:"gs-bot"},el("span",{class:"small",text:T.phase==="lobby"&&!T.startAt?"Dans la salle ("+ids.length+")":plural(ids.length,"participant")}),ids.length<MIN_ROOM&&!T.startAt?el("span",{class:"muted small",text:"en attente d'au moins "+MIN_ROOM+" personnes"}):null),
     peopleList(r,ids),
-    T.phase==="lobby"&&!T.startAt&&isChef(r)?el("div",{class:"durs-box"},durControl("focus",r.min,v=>setRoomDur("focus",v)),durControl("break",roomBreak(r),v=>setRoomDur("break",v))):null,
+    T.phase==="lobby"&&!T.startAt&&isChef(r)?el("div",{class:"durs-box"},durControl("focus",r.min,v=>setRoomDur("focus",v)),durControl("break",roomBreak(r),v=>setRoomDur("break",v)),durControl("serie",r.serie||1,v=>setRoomDur("serie",v))):null,
     T.phase==="lobby"&&!T.startAt?el("div",{class:"actions",style:"justify-content:flex-start"},...roomButtons()):null);
 }
 /* Qui est dans la salle : avatar + pseudo, étoile pour le chef ; avant le lancement, le chef peut retirer quelqu'un. */
@@ -1570,15 +1596,15 @@ const roomBreak=r=>r&&r.breakMin?clampMin("break",r.breakMin):breakMin();
 /* Réglage durée (focus ou pause) : raccourcis + −/saisie/+ ; utilisé pour la salle et avant de la créer. */
 function durControl(k,val,onSet,off){
   const btn=(t,v,lbl)=>el("button",{type:"button",class:lbl?null:"preset",disabled:!!off,"aria-pressed":lbl?null:String(v===val),"aria-label":lbl||null,onclick:()=>onSet(clampMin(k,v)),text:t});
-  const inp=el("input",{type:"number",min:String(LIM[k][0]),max:String(LIM[k][1]),step:"1",inputmode:"numeric",disabled:!!off,"aria-label":(k==="focus"?"Durée du focus":"Durée de la pause")+" en minutes"});inp.value=val;
+  const inp=el("input",{type:"number",min:String(LIM[k][0]),max:String(LIM[k][1]),step:"1",inputmode:"numeric",disabled:!!off,"aria-label":k==="serie"?"Nombre de pomodoros à la suite":(k==="focus"?"Durée du focus":"Durée de la pause")+" en minutes"});inp.value=val;
   inp.addEventListener("change",()=>onSet(clampMin(k,inp.value)));inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur();});
-  return el("div",{class:"dur-row"},el("span",{class:"dur-lbl",text:k==="focus"?"Focus":"Pause"}),
-    el("div",{class:"presets"},...(k==="focus"?[25,45,60]:[2,5,10]).map(p=>btn(String(p),p)),el("span",{class:"stepper dur"},btn("−",val-1,"Une minute de moins"),inp,btn("+",val+1,"Une minute de plus"))));
+  return el("div",{class:"dur-row"},el("span",{class:"dur-lbl",text:k==="focus"?"Focus":k==="serie"?"Série":"Pause"}),
+    el("div",{class:"presets"},...(k==="focus"?[25,45,60]:k==="serie"?[1,2,4]:[2,5,10]).map(p=>btn(String(p),p)),el("span",{class:"stepper dur"},btn("−",val-1,k==="serie"?"Un pomodoro de moins":"Une minute de moins"),inp,btn("+",val+1,k==="serie"?"Un pomodoro de plus":"Une minute de plus"))));
 }
 /* Modifier la durée de la salle avant le lancement (n'importe quel participant, tout le monde voit le changement). */
 async function setRoomDur(k,v){
-  const r=myRoom();if(!r||T.startAt||!isChef(r))return;const patch=k==="focus"?{min:v}:{breakMin:v};
-  S.groups=Object.assign({},S.groups,{[T.gid]:Object.assign({},r,patch)});syncRoom();renderGSessions();if(view==="groupes")renderGroups();
+  const r=myRoom();if(!r||T.startAt||!isChef(r))return;const patch=k==="focus"?{min:v}:k==="serie"?{serie:v}:{breakMin:v};
+  S.groups=Object.assign({},S.groups,{[T.gid]:Object.assign({},r,patch)});syncRoom();renderTimer(true);renderGSessions();if(view==="groupes")renderGroups();
   await dbUpdate("groups/"+T.gid,patch);
 }
 /* ---------- invitations (lien d'une salle) ---------- */
@@ -1605,8 +1631,8 @@ async function processInvite(){
   clearInvite();
   if(v.startsWith("g:")){await processGuildInvite(v.slice(2));return true;}
   const dot=v.indexOf(".");const gid=dot>0?v.slice(0,dot):v,code=dot>0?v.slice(dot+1):"";
-  if(T.gid===gid&&busy()){location.hash="#focus";return true;}
-  if(busy()){toast("Termine d'abord ta session en cours, puis rouvre le lien.");return true;}
+  if(T.gid===gid&&enSalle()){location.hash="#focus";return true;}
+  if(pris()){toast("Termine d'abord ta session en cours, puis rouvre le lien.");return true;}
   try{const name=await S.db.rpc("join_group",{p_gid:gid,p_code:code});
     store.set("pousse.onboarded",1);T={phase:"lobby",gid,min:cfg.focus,since:Date.now()};saveT();
     toast("Tu es dans la salle « "+(name||"session de groupe")+" » !");
@@ -1617,13 +1643,13 @@ async function processInvite(){
 function inviteCode(){return(rid()+rid()).replace(/[^a-z0-9]/g,"").slice(0,20);}
 /* Après l'inscription : expliquer une fois les sessions de groupe. */
 function maybeOnboard(){
-  if(!canCloud()||T.gid&&busy()||store.get("pousse.onboarded",0))return;
+  if(!canCloud()||enSalle()||store.get("pousse.onboarded",0))return;
   const done=()=>{store.set("pousse.onboarded",1);wrap.remove();};
   const wrap=el("div",{class:"onboard",role:"dialog","aria-modal":"true","aria-labelledby":"onboard-title"},
     el("div",{class:"card onboard-card"},
       el("div",{class:"eyebrow",text:"Bienvenue"}),
       el("h2",{id:"onboard-title",text:"Travailler à plusieurs"}),
-      el("p",{class:"muted small",style:"margin:0",text:"Crée une session de groupe et envoie le lien à tes amis. Dès que vous êtes au moins 2, tu lances : tout le monde démarre en même temps et gagne des tomates en plus (+1 toutes les 25 min). La salle disparaît à la fin du pomodoro."}),
+      el("p",{class:"muted small",style:"margin:0",text:"Crée une session de groupe et envoie le lien à tes amis. Dès que vous êtes au moins 2, tu lances : tout le monde démarre en même temps et gagne des tomates en plus (+1 toutes les 25 min). La salle disparaît à la fin de la session."}),
       el("p",{class:"small",style:"margin:0"},el("b",{text:"Un ami t'a envoyé un lien ? "}),"Ouvre-le : tu arriveras directement dans sa salle."),
       el("div",{class:"actions",style:"justify-content:flex-start"},
         el("button",{class:"btn green",type:"button",onclick:()=>{done();createRoom();},text:"Créer une session de groupe"}),
@@ -1712,7 +1738,7 @@ function renderPodium(){
 function renderLive(){
   const box=$("live"),court=$("live-a");const now=Date.now();const m=allMembers();
   const list=Object.entries(m).filter(([,d])=>d.focusUntil>now).sort((a,b)=>a[1].focusUntil-b[1].focusUntil);box.replaceChildren();court.replaceChildren();
-  {const salles=joinableGuildRooms();$("live-salles").replaceChildren(...salles.map(guildSessionRow));$("live-salles").hidden=!salles.length;$("live-go").hidden=busy();}
+  {const salles=joinableGuildRooms();$("live-salles").replaceChildren(...salles.map(guildSessionRow));$("live-salles").hidden=!salles.length;$("live-go").hidden=pris();}
   {$("lien-groupe").textContent=T.phase==="lobby"?"La salle":"À plusieurs";}
   if(!list.length){[box,court].forEach(b=>b.append(el("p",{class:"empty",text:"Personne en session pour le moment. Lance la tienne, les autres te verront ici."})));return;}
   const ligne=([id,d])=>{const left=Math.ceil((d.focusUntil-now)/60000);const g=d.focusGid&&S.groups[d.focusGid];
@@ -1737,9 +1763,9 @@ function renderGSessions(){
   const open=joinableGuildRooms();
   if(open.length){open.forEach(r=>box.append(el("div",{class:"row gsess"},avatar(r.by),
     el("div",{class:"who"},el("b",{text:nameOf(r.by)+" a lancé une session de "+r.min+" min"}),el("small",{text:(S.guilds[r.guild]||{}).name+" · "+plural(memberIdsOf(r).length,"présent")})),
-    el("button",{class:"btn sm green",disabled:busy(),onclick:()=>joinGuildRoom(r.id),text:"Rejoindre"}))));return;}
+    el("button",{class:"btn sm green",disabled:pris(),onclick:()=>joinGuildRoom(r.id),text:"Rejoindre"}))));return;}
   box.append(el("p",{class:"empty",text:"Crée une salle, envoie le lien à tes amis et lancez ensemble dès que vous êtes 2."}),
-    el("button",{class:"btn sm green",style:"align-self:flex-start",disabled:busy(),onclick:createRoom,text:"Créer une session de groupe · "+cfg.focus+" min"}));
+    el("button",{class:"btn sm green",style:"align-self:flex-start",disabled:pris(),onclick:createRoom,text:"Créer une session de groupe · "+foisMin(cfg.serie,cfg.focus)}));
 }
 function renderGarden(){
   const box=$("garden");const t=dayKey(new Date());const today=myDoc.recent.filter(s=>dayKey(new Date(s.at))===t).reverse();box.replaceChildren();const ok=today.filter(s=>s.ok);
@@ -1779,9 +1805,9 @@ function renderGroups(){
   if(card){mine.append(el("div",{class:"card group-card"},el("h3",{text:T.gid&&S.groups[T.gid]&&S.groups[T.gid].guild?"Ta session de guilde":"Ta session de groupe"}),card));}
   if(card)return;
   if(!canCloud()){cr.append(el("p",{class:"empty",text:"Les sessions de groupe ont besoin d'un compte. Connecte-toi dans Réglages pour les utiliser."}));return;}
-  cr.append(el("div",{class:"durs-box",style:"width:100%"},durControl("focus",cfg.focus,v=>setDur("focus",v),busy()),durControl("break",breakMin(),v=>setDur("break",v),busy())),
-    el("button",{class:"btn green",disabled:busy(),onclick:createRoom,text:"Créer une salle · "+cfg.focus+" min + "+breakMin()+" min de pause"}));
-  if(busy())cr.append(el("span",{class:"muted small",text:"Termine d'abord ta session en cours."}));
+  cr.append(el("div",{class:"durs-box",style:"width:100%"},durControl("focus",cfg.focus,v=>setDur("focus",v),pris()),durControl("break",breakMin(),v=>setDur("break",v),pris()),durControl("serie",cfg.serie,v=>setDur("serie",v),pris())),
+    el("button",{class:"btn green",disabled:pris(),onclick:createRoom,text:"Créer une salle · "+foisMin(cfg.serie,cfg.focus)+" + "+breakMin()+" min de pause"}));
+  if(pris())cr.append(el("span",{class:"muted small",text:"Termine d'abord ta session en cours."}));
 }
 /* ---------- guildes ----------
    Une guilde (collection guilds) : nom, chef (by), membres (uid → date d'entrée > 0 ; 0 = parti ; -1 = exclu), lien d'invitation.
@@ -1789,7 +1815,7 @@ function renderGroups(){
 const DEJA="Une seule guilde par personne : quitte d'abord la tienne (en bas de Ma guilde, dans « Gérer la guilde »).";
 const GUILD_MAX=20,GUILDS_PER_USER=1;
 function myGuilds(){return Object.entries(S.guilds).filter(([,g])=>g.members&&g.members[S.myId]>0).map(([id,g])=>Object.assign({id},g)).sort((a,b)=>a.members[S.myId]-b.members[S.myId]);}
-function guildRooms(gid){const now=Date.now();return Object.entries(S.groups).filter(([,r])=>r.guild===gid&&!r.closed&&!(r.endAt&&r.endAt<now)).map(([id,r])=>Object.assign({id},r)).sort((a,b)=>a.at-b.at);}
+function guildRooms(gid){const now=Date.now();return Object.entries(S.groups).filter(([,r])=>r.guild===gid&&!r.closed&&!(finSalle(r)&&finSalle(r)<now)).map(([id,r])=>Object.assign({id},r)).sort((a,b)=>a.at-b.at);}
 /* Sessions de mes guildes encore ouvertes (pas lancées) et où je ne suis pas. */
 function joinableGuildRooms(){const mine=new Set(myGuilds().map(g=>g.id));return Object.entries(S.groups).filter(([,r])=>r.guild&&mine.has(r.guild)&&!r.closed&&!r.startAt&&!(r.members&&r.members[S.myId]>0)&&!(r.members&&r.members[S.myId]<0)).map(([id,r])=>Object.assign({id},r));}
 function selGuild(){const list=myGuilds();if(!list.length)return null;const want=S.guildSel||store.get("pousse.guildSel",null);return list.find(g=>g.id===want)||list[0];}
@@ -1867,11 +1893,11 @@ function guildCreateCard(first){
 }
 function guildSessionRow(r){
   const now=Date.now(),n=memberIdsOf(r).length,inIt=r.members&&r.members[S.myId]>0;
-  const st=r.startAt?(r.startAt>now?"démarre dans "+Math.ceil((r.startAt-now)/1000)+" s":"en cours · encore "+Math.max(1,Math.ceil((r.endAt-now)/60000))+" min"):"salle d'attente · "+plural(n,"présent");
+  const st=r.startAt?(r.startAt>now?"démarre dans "+Math.ceil((r.startAt-now)/1000)+" s":"en cours · encore "+Math.max(1,Math.ceil((finSalle(r)-now)/60000))+" min"):"salle d'attente · "+plural(n,"présent");
   const btn=inP=>inP?el("button",{class:"btn sm",onclick:()=>{location.hash="#focus";},text:"Ouvrir"}):(!r.startAt?el("button",{class:"btn sm green",onclick:()=>joinGuildRoom(r.id),text:"Rejoindre"}):null);
   const closedTxt=r.startAt&&!inIt?" · plus possible de rejoindre":"";
   return el("div",{class:"row gsess"},avatar(r.by),
-    el("div",{class:"who"},el("b",null,(isMe(r.by)?"Tu as":nameOf(r.by)+" a")+" lancé une session de "+r.min+" min"),el("small",{text:st+closedTxt+(r.label?" · "+r.label:"")})),btn(inIt));
+    el("div",{class:"who"},el("b",null,(isMe(r.by)?"Tu as":nameOf(r.by)+" a")+" lancé une session de "+foisMin(r.serie||1,r.min)),el("small",{text:st+closedTxt+(r.label?" · "+r.label:"")})),btn(inIt));
 }
 function renderGuilds(){
   const box=$("guilds");if(!box)return;box.replaceChildren();
@@ -1888,9 +1914,9 @@ function renderGuilds(){
   const ici=!!(T.gid&&S.groups[T.gid]&&S.groups[T.gid].guild===g.id),ouverte=rooms.some(r=>!r.startAt&&!(r.members&&r.members[S.myId]<0));
   const head=el("div",{class:"g-tete"},el("div",{class:"p-nom"},el("h1",{text:g.name}),
       el("p",{class:"muted",text:plural(ids.length,"membre")+" · "+(actifs.length?actifs.length+" en focus maintenant":"personne d'autre en focus")})),
-    el("div",{class:"g-act"},el("button",{class:"btn "+(ouverte?"":"primary"),disabled:busy(),onclick:()=>createRoom(g.id),text:"Lancer une session · "+cfg.focus+" min"}),
+    el("div",{class:"g-act"},el("button",{class:"btn "+(ouverte?"":"primary"),disabled:pris(),onclick:()=>createRoom(g.id),text:"Lancer une session · "+foisMin(cfg.serie,cfg.focus)}),
       el("button",{class:"btn",onclick:()=>shareGuild(g.id),text:"Inviter"})),
-    busy()&&!ici?el("p",{class:"muted small g-note",text:"Termine d'abord ta session en cours pour en lancer une."}):null);
+    pris()&&!ici?el("p",{class:"muted small g-note",text:"Termine d'abord ta session en cours pour en lancer une."}):null);
   /* Demandes pour rejoindre : n'importe quel membre accepte ou refuse. */
   const reqIds=Object.keys(g.requests||{}).sort((a,b)=>g.requests[a]-g.requests[b]);
   const reqRows=reqIds.map(u=>el("div",{class:"post req"},avatar(u),el("div",{class:"post-body"},
@@ -2597,7 +2623,7 @@ async function boot(){
   setInterval(tick,250);
   /* page en arrière-plan : le navigateur ralentit setInterval jusqu'à un passage par minute, pas un worker */
   try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"],{type:"text/javascript"})));w.onmessage=()=>{if(document.hidden)tick();};}catch(e){}
-  setInterval(()=>{renderLive();if(T.gid&&T.startAt&&busy()){renderGSessions();if(view==="groupes")renderGroups();}},1000);
+  setInterval(()=>{renderLive();if(T.startAt&&enSalle()){renderGSessions();if(view==="groupes")renderGroups();}},1000);
   const use=n=>(window.claude&&typeof window.claude.use==="function")?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
   const [db,user,fb]=await Promise.all([use("db"),use("user"),use("feedback")]);
   S.user=user;if(window.__pousseToast){toast(window.__pousseToast);window.__pousseToast=null;}
@@ -2629,8 +2655,8 @@ async function boot(){
     /* Salles de groupe : on ignore (et supprime) les salles fermées, terminées, abandonnées ou des anciens groupes permanents. */
     db.collection("groups").onSnapshot(snap=>{const g={};const now=Date.now();
       snap.docs.forEach(d=>{if(!d.exists)return;const r=d.data();if(!r||r.closed)return;
-        const stale=!r.min||(r.endAt&&r.endAt<now-120000)||(!r.startAt&&(r.at||0)<now-6*3600000);
-        if(stale){if(!(T.gid===d.id&&busy())&&r.members&&r.members[S.myId]>0)closeRoom(d.id);return;}g[d.id]=r;});
+        const stale=!r.min||(finSalle(r)&&finSalle(r)<now-120000)||(!r.startAt&&(r.at||0)<now-6*3600000);
+        if(stale){if(!(T.gid===d.id&&enSalle())&&r.members&&r.members[S.myId]>0)closeRoom(d.id);return;}g[d.id]=r;});
       S.groups=g;S.groupsLoaded=true;syncRoom();resolveProfiles();if(T.gid||T.phase==="idle")renderTimer(true);renderData();},()=>{});
     /* Guildes dont je suis membre (la base ne renvoie que celles-là). */
     db.collection("guilds").onSnapshot(snap=>{const g={};snap.docs.forEach(d=>{if(d.exists&&d.data())g[d.id]=d.data();});S.guilds=g;resolveProfiles();if(T.phase==="idle")renderTimer(true);renderData();},()=>{});

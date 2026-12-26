@@ -1,5 +1,15 @@
 [
   {
+    "id": 7,
+    "date": "2026-12-26",
+    "titre": "Les séries marchent aussi à plusieurs",
+    "points": [
+      ["Nouveau", "En groupe, le chef de salle choisit le nombre de pomodoros. Pauses et reprises s'enchaînent en même temps pour toute la salle."],
+      ["Nouveau", "Si quelqu'un arrête, la série continue pour les autres. Si ton appareil s'endort, tu reprends avec la salle au pomodoro suivant."],
+      ["Corrigé", "Sur téléphone, l'écran reste allumé pendant les pauses d'une série, même si tu as changé d'app entre-temps."]
+    ]
+  },
+  {
     "id": 6,
     "date": "2026-12-26",
     "titre": "Un jardin commun quand vous êtes plusieurs",
