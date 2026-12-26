@@ -349,7 +349,7 @@ button:disabled{cursor:not-allowed}
   <section class="view" id="v-focus">
     <div class="foyer" id="foyer" data-phase="idle">
       <div class="scene">
-        <div class="ringbox"><div class="pl3" id="pl3" aria-hidden="true"></div><svg class="ring" id="ring" viewBox="0 0 300 300" aria-hidden="true"></svg></div>
+        <div class="ringbox" id="champ"><div class="voisins" id="voisins" aria-hidden="true"></div><div class="pl3" id="pl3" aria-hidden="true"></div><ul class="etiq" id="etiq" aria-label="Dans la session"></ul><svg class="ring" id="ring" viewBox="0 0 300 300" aria-hidden="true"></svg></div>
         <h1 class="phrase">Je me concentre <a class="mot" role="button" tabindex="0" data-f="duree" id="mot-duree"></a> sur <a class="mot" role="button" tabindex="0" data-f="tache" id="mot-tache"></a>.</h1>
         <div class="time" id="time" role="timer">25:00</div>
         <div class="phase" id="phase"></div>
@@ -849,6 +849,14 @@ button:disabled{cursor:not-allowed}
 .foyer .ringbox{height:min(34vh,330px);width:auto;aspect-ratio:520/583;flex:none}.foyer .ring{display:none}.foyer .pl3{inset:0}
 .foyer[data-phase="idle"] .ringbox,.foyer[data-phase="lobby"] .ringbox{margin-top:calc(min(34vh,330px)*-.24)}
 .en-focus .foyer .ringbox{height:min(42vh,410px)}
+/* à plusieurs : les parcelles se touchent, en carré. --k rangs vers le fond, --d décalage pour rester centré */
+#champ.champ{--h:min((42vh + .9vh*var(--k))/(1 + .225*var(--k)),380px,(min(100vw,1060px) - 44px)*583/(502 + 248*var(--k)));height:calc(var(--h));margin:calc(var(--h)*(.225*var(--k) - .3*(1 - var(--p)))) 0 16px;transform:translateX(calc(var(--h)*.4245*var(--d)));transition:transform .5s ease-out}
+.voisins,.etiq{display:none}.champ .voisins,.champ .etiq{display:block;position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.voisins img{position:absolute;width:100%;height:100%;left:calc(47.6%*var(--x));top:calc(-22.47%*var(--y));user-select:none}.voisins .neuf{animation:parcelle .6s ease-out}@keyframes parcelle{from{opacity:0;transform:translateY(-9%)}}
+.etiq li{position:absolute;left:calc(50% + 47.6%*var(--x));top:calc(95% - 22.47%*var(--y));transform:translate(-50%,-30%);display:flex;align-items:center;gap:6px;max-width:max(92px,calc(var(--h)*.43 + (2 - var(--k))*60px));padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0003;font-size:.86rem;font-weight:600;line-height:1.2;white-space:nowrap}
+.etiq .av{width:26px;height:26px;flex:none}.etiq .haut{top:calc(var(--t)*1% - 22.47%*var(--y));transform:translate(-50%,-100%)}.etiq.serre li{padding:2px}.etiq.serre :is(.nom,.chef-star){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.etiq .nom{overflow:hidden;text-overflow:ellipsis}.etiq .kick{border:0;background:none;color:var(--muted);font:inherit;font-size:1.1rem;line-height:1;width:36px;min-height:0;height:36px;margin:-8px -10px -8px -6px;padding:0;flex:none;cursor:pointer}.etiq .kick:hover{color:var(--ink)}.etiq .parti{color:var(--muted)}.etiq .parti .av{opacity:.5}
+@media(max-width:620px){.etiq li{font-size:.8rem;gap:4px;padding:2px 8px 2px 2px}.etiq .av{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.voisins .neuf{animation:none}#champ.champ{transition:none}}
 .phrase{font-size:clamp(1.75rem,3.4vw,2.6rem);font-weight:700;line-height:1.2;max-width:21em;overflow-wrap:anywhere}
 .mot{color:var(--leaf);cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em;text-decoration-color:color-mix(in srgb,var(--leaf) 38%,transparent);border-radius:6px}
 .mot:hover{text-decoration-color:currentColor}
@@ -1193,7 +1201,28 @@ function plantInner(p,dead){
   return out;
 }
 /* plant du minuteur : voir plante/plant.js */
-function pousse3d(p,dead){const b=$("pl3");if(b&&window.Plant)Plant.montre(b,T.phase,p,dead);}
+function pousse3d(p,dead){const b=$("pl3");if(b&&window.Plant)Plant.montre(b,T.phase,p,dead);champ(p);}
+/* Jardin commun : à plusieurs, la parcelle de chacun s'accroche à la tienne et pousse en même temps.
+   Celui qui arrête a un plant fané. vus = ceux qu'on a déjà vus en focus dans cette salle. */
+const vus=new Set();let champCle="";
+function champ(p){const b=$("champ"),v=$("voisins"),e=$("etiq");if(!b||!window.Plant||!Plant.stade)return;
+  const r=busy()&&T.gid&&S.groups[T.gid],tous=r?participants().filter(id=>!isMe(id)):[],max=8,ids=tous.slice(0,max),n=ids.length+1,on=n>1&&view==="focus",foc=T.phase==="focus";
+  b.classList.toggle("champ",on);if(!on){if(champCle){champCle="";v.replaceChildren();e.replaceChildren();}return;}
+  const st=Plant.stade(T.phase,p),parti=id=>{const g=(S.members[id]||{}).focusGid,k=T.gid+T.startAt+id;if(g===T.gid)vus.add(k);return foc&&p<.97&&vus.has(k)&&g!==T.gid;};
+  const[A,B]=n<3?[2,1]:n<5?[2,2]:n<7?[3,2]:[3,3],K=[];for(let a=0;a<A;a++)for(let q=0;q<B;q++)if(a||q)K.push({x:a-q,y:a+q,c:a&&q?1:0});K.sort((u,w)=>u.y-w.y||Math.abs(u.x)-Math.abs(w.x)||w.x-u.x);
+  /* on remplit de l'avant vers le fond ; les parcelles libres restent en herbe */
+  const L=K.map((c,i)=>i<ids.length?{id:ids[i],...c,f:parti(ids[i])}:{id:"libre"+i,...c,h:1}),pris=L.filter(o=>!o.h),serre=A+B>4;
+  b.style.setProperty("--k",A+B-2);b.style.setProperty("--d",(B-A)/2);e.classList.toggle("serre",serre);b.style.setProperty("--p",foc?Math.min(1,+st[1]/5).toFixed(2):0);
+  const vire=isChef(r)&&T.phase==="lobby"&&!T.startAt;
+  const cle=JSON.stringify([st,T.gid,L,nameOf(meKey()),vire,pris.map(o=>[nameOf(o.id),(S.members[o.id]||{}).avatar]),r.by]);if(cle===champCle)return;champCle=cle;
+  /* du fond vers l'avant */
+  const av=new Map([...v.children].map(i=>[i.dataset.id,i]));
+  v.replaceChildren(...L.slice().sort((a,b)=>b.y-a.y).map(o=>{const im=av.get(o.id)||el("img",{alt:"",draggable:"false",class:"neuf"}),s=o.h?"h0":o.f?"f"+(im.dataset.f||Math.max(1,+st[1])):st;im.dataset.id=o.id;if(o.f)im.dataset.f=s[1];else delete im.dataset.f;im.style.setProperty("--x",o.x);im.style.setProperty("--y",o.y);
+    if(im.dataset.s!==s){im.dataset.s=s;Plant.image(s).then(u=>{if(im.dataset.s!==s)return;if(u)im.src=u;else{delete im.dataset.s;champCle="?";}});}return im;}));
+  e.replaceChildren(...[{id:meKey(),x:0,y:0},...pris].map(o=>{const li=el("li",{class:[o.f?"parti":"",o.c?"haut":""].filter(Boolean).join(" ")||null,title:nameOf(o.id)},avatar(o.id,"sm"),r.by===o.id?el("span",{class:"chef-star",title:"Chef de salle","aria-label":"Chef de salle",text:"★"}):null,el("span",{class:"nom",text:(isMe(o.id)?"Toi":nameOf(o.id))+(o.f?" · arrêté":"")}),vire&&!serre&&!isMe(o.id)?el("button",{type:"button",class:"kick","aria-label":"Retirer "+nameOf(o.id)+" de la salle",title:"Retirer de la salle",onclick:()=>kickMember(o.id),text:"×"}):null);li.style.setProperty("--x",o.x);li.style.setProperty("--y",o.y);
+    /* au fond, l'étiquette se pose au-dessus du plant : devant, elle cacherait celui du voisin */
+    li.style.setProperty("--t",([273,261,215,176,122,76,50,49,49][+st[1]]/5.83-1).toFixed(1));return li;}));}
+addEventListener("resize",()=>{if(T.gid&&busy()){lastPlantKey="";renderTimer(true);}});
 function miniPlant(ok,title){return el("img",{class:"mini",src:"plante/"+(ok?"ok":"ko")+".webp",alt:title,title,width:44,height:60});}
 
 /* ---------- timer ---------- */
@@ -1368,10 +1397,11 @@ function renderTimer(full){
   else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
     if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul.";else if(sr)sub.textContent=plural(sr.n,"pomodoro")+" d'affilée : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
     acts.append(lienMusique(),el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:toIdle,text:"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
-  renderWith();
+  champ(p);renderWith();
 }
 function renderWith(){const box=$("with");box.replaceChildren();if(!busy()||!T.gid)return;const ids=participants();if(!ids.length)return;
-  box.append(peopleList(S.groups[T.gid],ids),el("span",{text:ids.length>1?("Vous êtes "+ids.length+" · "+(groupTomato(ids.length,T.min)?"+"+plural(groupTomato(ids.length,T.min),"tomate")+" de groupe et ":"")+"+"+Math.round(Math.min(.5,.1*(ids.length-1))*100)+" % d'XP"):"En attente des autres…"}));}
+  const vu=$("champ").classList.contains("champ"),serre=vu&&$("etiq").classList.contains("serre");
+  box.append(...(vu&&!serre?[]:[peopleList(S.groups[T.gid],ids)]),el("span",{text:ids.length>1?("Vous êtes "+ids.length+" · "+(groupTomato(ids.length,T.min)?"+"+plural(groupTomato(ids.length,T.min),"tomate")+" de groupe et ":"")+"+"+Math.round(Math.min(.5,.1*(ids.length-1))*100)+" % d'XP"):"En attente des autres…"}));}
 
 /* ---------- people ---------- */
 function allMembers(){const m=Object.assign({},S.members);m[meKey()]=myDoc;return m;}
@@ -1416,7 +1446,7 @@ function championId(){const r=podiumRows(Object.keys(allMembers()));return r.len
 function whoCell(id,sub){const b=el("b",{},nameOf(id));if(isMe(id))b.append(el("span",{class:"you",text:"toi"}));if(id===championId())b.append(svg(CROWN));return el("div",{class:"who"},b,sub?el("small",{text:sub}):null);}
 function openProfile(id){S.profileId=isMe(id)?null:id;if(location.hash==="#profil")route();else location.hash="#profil";window.scrollTo(0,0);}
 let profTimer=null;
-function resolveProfiles(){if(!S.user)return;clearTimeout(profTimer);profTimer=setTimeout(async()=>{const ids=new Set(Object.keys(S.members));Object.keys(S.kudos).forEach(k=>ids.add(k));Object.values(S.groups).forEach(g=>Object.keys(g.members||{}).forEach(k=>ids.add(k)));Object.values(S.guilds).forEach(g=>{Object.keys(g.members||{}).forEach(k=>ids.add(k));Object.keys(g.requests||{}).forEach(k=>ids.add(k));});ids.delete(meKey());if(!ids.size)return;try{S.profiles=await S.user.profiles([...ids]);}catch(e){}renderData();},60);}
+function resolveProfiles(){if(!S.user)return;clearTimeout(profTimer);profTimer=setTimeout(async()=>{const ids=new Set(Object.keys(S.members));Object.keys(S.kudos).forEach(k=>ids.add(k));Object.values(S.groups).forEach(g=>Object.keys(g.members||{}).forEach(k=>ids.add(k)));Object.values(S.guilds).forEach(g=>{Object.keys(g.members||{}).forEach(k=>ids.add(k));Object.keys(g.requests||{}).forEach(k=>ids.add(k));});ids.delete(meKey());if(!ids.size)return;try{S.profiles=await S.user.profiles([...ids]);}catch(e){}if(T.gid)renderTimer(true);renderData();},60);}
 
 /* ---------- kudos ---------- */
 function kudosFor(owner,sid){const key=owner+":"+sid;let n=0,mine=false;for(const [uid,doc] of Object.entries(S.kudos)){if(doc&&doc.g&&doc.g[key]){n++;if(uid===S.myId)mine=true;}}return{n,mine};}
@@ -2496,10 +2526,11 @@ const JA_DESSIN={papillon:'<svg viewBox="0 0 120 90" width="104"><g stroke="#8A6
 function jaNuit(){const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);}
 function jaDroits(){const A=myDoc.jardinAchats||{},h=(myDoc.totalMin||0)/60,el={},an={merle:1},msg={};JA_EL.forEach(([k])=>el[k]=A[k]||0);
   JA_AN.forEach(([k,n,p,hh])=>{an[k]=A[k]||h>=hh?1:0;msg[k]=n+" : ils arrivent seuls après "+hh+" h de focus, ou tout de suite depuis la Boutique";});return{el,an,msg,eau:JA_EAU_BASE+10*(A.eau||0)};}
-function jaEnvoie(){const f=document.querySelector("#jbox iframe");if(f&&f.contentWindow)f.contentWindow.postMessage({type:"jardin-etat",etat:myDoc.jardin||null,droits:jaDroits()},location.origin);}
+/* rien ne part vers le jardin avant que le vrai joueur soit chargé : sinon un jardin neuf, et un compte vide, seraient enregistrés par-dessus */
+function jaEnvoie(){if(!ready){whenReady(jaEnvoie);return;}const f=document.querySelector("#jbox iframe");if(f&&f.contentWindow)f.contentWindow.postMessage({type:"jardin-etat",etat:myDoc.jardin||null,droits:jaDroits()},location.origin);}
 addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const f=document.querySelector("#jbox iframe");if(!f||e.source!==f.contentWindow)return;
   if(e.data.type==="jardin-pret")jaEnvoie();
-  else if(e.data.type==="jardin-sauve"){const j=e.data.etat;if(!j||!Array.isArray(j.sol)||j.sol.length!==225||!Array.isArray(j.obj)||j.obj.length>225)return;myDoc.jardin=j;persistSoon();}});
+  else if(ready&&e.data.type==="jardin-sauve"){const j=e.data.etat;if(!j||!Array.isArray(j.sol)||j.sol.length!==225||!Array.isArray(j.obj)||j.obj.length>225)return;myDoc.jardin=j;persistSoon();}});
 /* Jardin d'un autre joueur, sur son profil : à regarder seulement. Le cadre ne nous renvoie rien à enregistrer. */
 const PJ={id:null,cle:"",pret:false,tm:0};
 const pjCadre=()=>document.querySelector("#pjardin iframe");

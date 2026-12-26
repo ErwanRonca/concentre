@@ -8,7 +8,7 @@ let boite=null,A,F,vu=null,cible=null,joue=false,tour=0,apres=null,repit=0;
 function film(n){if(!FI.has(n))FI.set(n,fetch(FILM(n)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Blob([b],{type:"image/avif"})).catch(()=>{setTimeout(()=>FI.delete(n),5000);return null;}));return FI.get(n);}
 /* images de repos gardées en mémoire : le plant continue de pousser sans réseau */
 function repos(e){if(!RE.has(e))RE.set(e,fetch(REPOS(e)).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>{RE.delete(e);return null;}));return RE.get(e);}
-let pret=false;async function provision(){if(pret)return;pret=true;for(const e of ["b0","e1","e2","e3","e4","e5","e6","e7","e8","e0"])if(!await repos(e)){setTimeout(()=>{pret=false;},5000);return;}}
+let pret=false;async function provision(){if(pret)return;pret=true;for(const e of ["b0","e1","e2","e3","e4","e5","e6","e7","e8","e0","h0"])if(!await repos(e)){setTimeout(()=>{pret=false;},5000);return;}}
 const charge=(im,u)=>new Promise(ok=>{im.onload=()=>ok(true);im.onerror=()=>ok(false);im.src=u;});
 const attend=ms=>new Promise(r=>setTimeout(r,ms));
 /* image introuvable (pas de réseau) : on garde celle qui est à l'écran et on réessaie, au plus tard 5 s après */
@@ -35,7 +35,8 @@ async function avance(){
 }
 document.addEventListener("visibilitychange",avance);
 addEventListener("online",()=>{repit=0;avance();});
-window.Plant={montre(b,ph,p,mort){
+const stade=(ph,p)=>ph==="focus"?"e"+(1+SEUILS.filter(t=>p>=t).length):p>=1?"e8":"e0";
+window.Plant={stade,image:repos,montre(b,ph,p,mort){
   if(b!==boite){boite=b;tour++;joue=false;vu=null;cible=null;b.replaceChildren();[A,F]=[0,1].map(()=>{const i=new Image();i.alt="";i.draggable=false;i.style.visibility="hidden";b.append(i);return i;});F.style.visibility="hidden";}
   const av=cible;
   if(mort)cible="f"+(av&&av[0]==="f"?av[1]:av?Math.max(1,Math.min(8,+av[1])):4);

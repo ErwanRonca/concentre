@@ -1,5 +1,14 @@
 [
   {
+    "id": 6,
+    "date": "2026-12-26",
+    "titre": "Un jardin commun quand vous êtes plusieurs",
+    "points": [
+      ["Nouveau", "En session à plusieurs, la parcelle de chacun s'accroche à la tienne et tous les plants poussent en même temps."],
+      ["Corrigé", "Ouvrir directement la page Jardin avec une connexion lente ne peut plus remettre ton compte à zéro."]
+    ]
+  },
+  {
     "id": 5,
     "date": "2026-12-26",
     "titre": "Ta plante pousse même sans réseau",
