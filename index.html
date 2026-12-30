@@ -1155,7 +1155,7 @@ function persist(){myDoc.updatedAt=Math.max(Date.now(),(myDoc.updatedAt||0)+1);
   if(S.db&&S.myId&&S.canWrite){const a=attLit();a.base=confirme;a.doc=myDoc;a.vus=[...comptes];attEcrit(a);envoie();}else store.set("pousse.local",myDoc);}
 /* Copie de secours : tant que la base n'a pas confirmé, le joueur (doc) et ses sessions pas encore envoyées (sess) restent sur l'appareil, un exemplaire par compte.
    base = la version de la base dont doc est parti : si elle a bougé entre-temps (autre appareil), on garde celle de la base et on y rejoue les sessions manquantes. */
-let confirme=0;const enFile=new Set(),comptes=new Set()/* sessions de la réserve déjà comptées dans myDoc : recent n'en garde que 15 */,essais=new Set(),E={busy:false,again:false,n:0,t:null,lire:false};
+let confirme=0;const enFile=new Set(),comptes=new Set()/* sessions de la réserve déjà comptées dans myDoc : recent n'en garde que 15 */,essais=new Set(),E={busy:false,again:false,n:0,t:null};
 const attCle=()=>"pousse.attente."+(S.myId||store.get("pousse.qui",""));
 const attLit=()=>Object.assign({base:0,doc:null,sess:[]},store.get(attCle(),null));
 function attEcrit(a){if(a.doc||a.sess.length)store.set(attCle(),a);else try{localStorage.removeItem(attCle());}catch(e){}}
@@ -1168,20 +1168,30 @@ function fusionne(m,a){const d=clone(m),q=a.sess.filter(x=>!enFile.has(x.s.id)&&
 function attDoc(a){(a.vus||[]).forEach(i=>comptes.add(i));return normalize(a.doc);}
 /* une version plus récente vient de la base ; vrai s'il faut renvoyer la nôtre */
 function recoit(m){comptes.clear();const f=fusionne(m,attLit());confirme=m.updatedAt;myDoc=f||m;if(!f)return false;myDoc.updatedAt=Math.max(Date.now(),m.updatedAt+1);checkBadges(true);return true;}
+/* Relit le compte et garde la version de la base si un autre appareil a écrit depuis : un onglet resté ouvert peut avoir raté des nouvelles.
+   Rend vrai s'il faut renvoyer (sessions rejouées, ou focus en cours à signaler de nouveau). */
+async function relit(){const ref=S.db.doc("members/"+S.myId);if(!ref.get)return false;let m=await ref.get();if(!m)return false;m=normalize(m);
+  if(!(m.updatedAt>confirme)||essais.has(m.updatedAt))return false;
+  const v=myDoc;let encore=recoit(m);
+  if(T.phase==="focus"&&T.dev&&v.focusUntil===T.endAt&&v.focusDev===T.dev&&myDoc.focusFini!==T.endAt&&!(myDoc.focusUntil>Date.now())){
+    for(const k of["focusUntil","focusMin","focusCat","focusDev","focusSerie","focusLabel","focusGid"])myDoc[k]=v[k];myDoc.updatedAt=Math.max(Date.now(),m.updatedAt+1);encore=true;}
+  renderData();if(T.phase==="idle")renderTimer(true);return encore;}
+/* retour sur la page : on se met à jour avant que le joueur touche à quoi que ce soit */
+async function rafraichit(){if(!ready||!S.loadedMine||!canCloud()||E.busy)return;E.busy=true;let encore=false;
+  try{encore=await relit();}catch(e){/* pas de réseau : envoie() relira de toute façon */}
+  E.busy=false;if(encore)persist();else if(E.again)envoie();}
 async function envoie(auto){
   if(E.busy){E.again=true;return;}if(!canCloud())return;clearTimeout(E.t);E.busy=true;E.again=false;let ok=false,stop=false;
   try{const ref=S.db.doc("members/"+S.myId);
-    /* après une coupure, un autre appareil a pu écrire : on relit avant d'envoyer */
-    if(E.lire&&ref.get){let m=await ref.get();E.lire=false;if(m){m=normalize(m);if(m.updatedAt>confirme&&!essais.has(m.updatedAt)){recoit(m);renderData();if(T.phase==="idle")renderTimer(true);}}}
+    await relit();
     const d=clone(myDoc),faits=new Set([...comptes,...d.recent.map(x=>x.id)]);essais.add(d.updatedAt);await ref.set(d);confirme=Math.max(confirme,d.updatedAt);attOublie(faits,d.updatedAt);ok=true;
-  }catch(e){const c=e&&e.code;if(c==="invalid_argument"||c==="quota_exceeded"){stop=true;onWriteError(e);}else E.lire=true;}
+  }catch(e){const c=e&&e.code;if(c==="invalid_argument"||c==="quota_exceeded"){stop=true;onWriteError(e);}}
   E.busy=false;
   if(ok){E.n=0;if(S.retard){S.retard=false;toast("C'est enregistré.");renderBanner();}if(E.again)envoie();}
   else if(!stop){if(!S.retard){S.retard=true;toast("Pas de connexion : tout est gardé sur cet appareil.");renderBanner();}E.t=setTimeout(envoie,[3000,10000,20000,30000][Math.min(E.n,3)],true);if(auto===true)E.n++;}
 }
-window.addEventListener("offline",()=>{E.lire=true;});
 window.addEventListener("online",()=>{if(S.retard)envoie();});
-document.addEventListener("visibilitychange",()=>{if(S.retard&&!document.hidden)envoie();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)S.retard?envoie():rafraichit();});
 let persistT=null;function persistSoon(){clearTimeout(persistT);persistT=setTimeout(persist,700);}
 async function dbUpdate(path,data){if(!canCloud())return false;try{await S.db.doc(path).update(data);return true;}catch(e){onWriteError(e);return false;}}
 async function dbSet(path,data){if(!canCloud())return false;try{await S.db.doc(path).set(data);return true;}catch(e){onWriteError(e);return false;}}

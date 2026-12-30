@@ -1,5 +1,13 @@
 [
   {
+    "id": 12,
+    "date": "2026-12-30",
+    "titre": "Tes sessions suivent mieux d'un appareil à l'autre",
+    "points": [
+      ["Corrigé", "Si tu passes du téléphone à l'ordinateur, une page restée ouverte n'efface plus les sessions faites sur l'autre appareil."]
+    ]
+  },
+  {
     "id": 11,
     "date": "2026-12-27",
     "titre": "Des notifications sur téléphone",
