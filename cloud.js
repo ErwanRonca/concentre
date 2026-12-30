@@ -7,6 +7,18 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const configured = supabaseConfig && /^https:\/\//.test(supabaseConfig.url || "") && supabaseConfig.anonKey && !String(supabaseConfig.anonKey).startsWith("COLLE");
 const LOCAL_KEY = "pousse.skipLogin";
+const INTEGRE = !!window.__integre;
+
+/* ---------- connexion gardée dans le cadre d'un autre site ----------
+   Chrome, Edge et Firefox donnent au cadre un stockage séparé mais durable : on s'y connecte une fois.
+   Safari (et tout navigateur sur iPhone) efface ce stockage en se fermant : on y garde donc aussi le jeton de
+   renouvellement dans un cookie partitionné, lisible seulement par Concentré dans le cadre de ce site (Safari 26.2 et plus). */
+const WEBKIT = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent));
+const cookieCadre = {
+  utile: INTEGRE && window.top !== window && WEBKIT,
+  lit() { const m = this.utile && document.cookie.match(/(?:^|; )concentre\.cadre=([^;]+)/); return m ? decodeURIComponent(m[1]) : ""; },
+  ecrit(v) { if (this.utile) document.cookie = "concentre.cadre=" + encodeURIComponent(v || "") + "; Path=/; Max-Age=" + (v ? 34560000 : 0) + "; SameSite=None; Secure; Partitioned"; }
+};
 
 function mapErr(e) {
   const err = new Error((e && e.message) || "erreur");
@@ -158,6 +170,21 @@ function makeFeedback(sb, me) {
   };
 }
 
+/* ---------- intégration au cockpit : l'accord est dans les métadonnées du compte, privées et relues dans la base ---------- */
+function makeIntegration(sb) {
+  return {
+    async lit() {
+      const { data, error } = await sb.auth.getUser();
+      if (error) throw mapErr(error);
+      return (data.user.user_metadata || {}).cockpit === true;
+    },
+    async ecrit(on) {
+      const { error } = await sb.auth.updateUser({ data: { cockpit: !!on } });
+      if (error) throw mapErr(error);
+    }
+  };
+}
+
 /* ---------- écran de connexion (compte obligatoire) ---------- */
 const AUTH_ERRORS = {
   "Invalid login credentials": "E-mail ou mot de passe incorrect.",
@@ -216,7 +243,7 @@ function loginScreen(sb, notice) {
     };
     wrap.querySelectorAll(".login-tabs button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
     wrap.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.go)));
-    setMode(notice ? "forgot" : "signup");
+    setMode(notice ? "forgot" : INTEGRE ? "signin" : "signup");
     if (notice) errBox.textContent = notice;
 
     form.addEventListener("submit", async ev => {
@@ -294,18 +321,27 @@ async function start() {
   if (!configured) { console.warn("Concentré : supabase-config.js n'est pas rempli, mode local."); return { db: null, user: null }; }
   /* Le lien reçu par e-mail revient avec #access_token=…&type=recovery (ou #error=… s'il a expiré) : on le lit avant que Supabase ne l'efface. */
   const hash = location.hash || "";
-  const recovery = /type=recovery/.test(hash);
-  const linkError = /error_code=|error=/.test(hash) && !/access_token=/.test(hash);
+  const recovery = !INTEGRE && /type=recovery/.test(hash);
+  const linkError = !INTEGRE && /error_code=|error=/.test(hash) && !/access_token=/.test(hash);
   try { localStorage.removeItem(LOCAL_KEY); } catch (e) {}
-  const sb = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const sb = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !INTEGRE } }); /* dans un cadre, l'adresse est choisie par l'hôte : aucun jeton n'y est lu */
   const { data } = await sb.auth.getSession();
   let u = data.session ? data.session.user : null;
+  if (cookieCadre.utile) {
+    if (!u && cookieCadre.lit()) {
+      const r = await sb.auth.refreshSession({ refresh_token: cookieCadre.lit() });
+      if (r.data && r.data.session) u = r.data.session.user;
+    }
+    sb.auth.onAuthStateChange((ev, s) => { if (s) cookieCadre.ecrit(s.refresh_token); else if (ev === "SIGNED_OUT") cookieCadre.ecrit(""); });
+  }
   if (recovery || linkError) history.replaceState(null, "", location.pathname + location.search + "#focus");
   if (recovery && u) { await newPasswordScreen(sb); window.__pousseToast = "Mot de passe modifié."; }
   while (!u) u = await loginScreen(sb, linkError ? "Ce lien a expiré ou a déjà servi. Redemande un lien ci-dessous." : "");
-  accountButton("Déconnexion (" + displayName(u) + ")", async () => { await sb.auth.signOut(); location.reload(); });
+  accountButton("Déconnexion (" + displayName(u) + ")", async () => { await sb.auth.signOut(INTEGRE ? { scope: "local" } : undefined); location.reload(); });
+  /* compte déconnecté ailleurs : le cadre revient à l'écran de connexion */
+  if (INTEGRE) sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") location.reload(); });
   const user = makeUser(sb, u);
-  return { db: makeDb(sb), user, feedback: makeFeedback(sb, { id: u.id, name: displayName(u) }) };
+  return { db: makeDb(sb), user, integration: makeIntegration(sb), feedback: makeFeedback(sb, { id: u.id, name: displayName(u) }) };
 }
 
 start().then(api => window.__pousseCloudReady(api), e => { console.error(e); window.__pousseCloudReady({ db: null, user: null }); });
