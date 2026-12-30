@@ -983,6 +983,37 @@ a.btn{box-sizing:border-box;text-decoration:none;display:inline-flex;align-items
 }
 .gsess .who b,.gsess .who small{white-space:normal;overflow:visible}
 </style>
+<style id="style-cadre-bas">
+/* Cadre peu haut (carte du cockpit) : une seule barre en haut, qui reste visible, et tout l'espace pour la page */
+.integre{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media (max-height:600px){
+  .integre body{margin-block:0;--bas:0px;--barre:52px;padding-inline:max(12px,env(safe-area-inset-left,0px))}
+  .integre .wrap,.integre .sur-focus .wrap,.integre .sur-focus:not(.en-focus) .wrap{padding-block:0 12px;gap:10px}
+  .integre .top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:nowrap;gap:4px;min-height:var(--barre);margin-inline:-12px;padding-inline:12px;background:var(--bg)}
+  .integre body:not(.en-focus) .brand b{display:none}.integre .brand{flex:none}.integre .brand b{font-size:1.2rem}.integre .brand svg{width:30px;height:30px}
+  .integre .nav{position:static;min-height:0;width:auto;margin:0 auto;padding:0;gap:0;border:0;background:none;justify-content:center;overflow:visible}
+  .integre .nav a{padding:0 clamp(5px,1.9vw,14px);font-size:.95rem}
+  .integre .moi{gap:0;margin-left:0;flex:none}.integre .mechip .av{width:32px;height:32px}.integre .moi .wallet{padding:0 4px;font-size:.92rem}
+  .integre .sous a{min-height:40px;font-size:.95rem}
+  .integre .foyer,.integre .en-focus .foyer{min-height:calc(100dvh - var(--barre) - 12px)}
+  .integre .scene{gap:clamp(6px,2.2vh,16px)}
+  .integre .foyer .ringbox{height:34vh}.integre .en-focus .foyer .ringbox{height:34vh}
+  .integre .foyer:is([data-phase="idle"],[data-phase="lobby"]) .ringbox{margin-top:-10vh}
+  .integre .foyer:is([data-phase="lobby"],[data-phase="break"],[data-phase="done"],[data-phase="withered"]) .ringbox:not(.champ){height:26vh;margin-top:-7vh}
+  .integre .phrase{font-size:clamp(1.35rem,min(5.2vw,7vh),2.2rem)}.integre .foyer .time{font-size:clamp(3rem,17vh,5.4rem)}
+  .integre .foyer:is([data-phase="lobby"],[data-phase="break"]) .time{font-size:clamp(2.6rem,13vh,4.6rem)}.integre .foyer .phase{font-size:1.2rem}.integre .foyer .phase-sub{font-size:.9rem;line-height:1.35}.integre.integre .en-focus .wrap{padding-bottom:0}.integre .foyer[data-phase="focus"] .phase{font-size:1rem}
+  .integre .foyer .actions .btn{min-height:46px}.integre .en-focus .foyer .actions{gap:4px 14px}.integre .en-focus .foyer .actions .btn{padding:0 14px}.integre .liens{padding:0}
+  .integre .jcard{margin-inline:-4px}.integre .en-jardin .wrap{padding-bottom:6px}.integre .jcard iframe{height:calc(100dvh - var(--barre) - 22px);min-height:240px}.integre body.en-jardin:not(.sur-focus) .sup-btn{display:none}
+  .integre .g-tete{padding-top:0}
+  .integre body:not(.sur-focus) .sup-btn{position:static;display:block;min-height:44px;margin:4px auto 16px;box-shadow:none}.integre .sup-panel{box-sizing:border-box;inset:8px 8px 8px auto;width:min(380px,calc(100% - 16px));max-height:none;z-index:45}
+  .integre .toasts{bottom:0}
+  .integre .feuille,.integre .feuille.mots,.integre .feuille.news{margin:auto;width:min(440px,calc(100% - 16px));max-height:calc(100dvh - 16px);border-radius:16px}
+  .integre .f-in{gap:12px;padding:12px 18px 16px}.integre .f-tete{position:sticky;top:0;z-index:1;background:var(--surface)}
+  .integre .tirage{padding:8px}.integre .tirage-carte{padding:12px 16px;gap:8px}.integre .tirage-scene{width:min(100%,calc((100dvh - 226px)*1.125));min-width:120px}
+}
+@media (max-height:600px) and (max-width:440px){.integre body:not(.en-focus) .brand{display:none}.integre .nav{margin-left:-5px}.integre .nav a{padding:0 clamp(4px,1.7vw,8px)}}
+@media (max-height:600px) and (max-width:390px){.integre .nav a{font-size:.88rem}.integre .news-btn{width:38px}.integre .mechip{min-width:38px}.integre .top{gap:0}}
+</style>
 <script src="plante/plant.js"></script>
 <script src="tirage/tirage.js"></script>
 <script>
