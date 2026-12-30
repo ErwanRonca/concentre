@@ -12,8 +12,8 @@
   if(dark)document.querySelector('meta[name="theme-color"]').setAttribute("content","#11151C");})();
 </script>
 <script>
-/* Vue intégrée : dans le cadre d'un autre site (vercel.json dit lequel), ou avec ?integre=1. Minuteur et tâche seulement. */
-window.__integre=window.top!==window||/[?&]integre=1(&|$)/.test(location.search);
+/* Dans le cadre d'un autre site (vercel.json dit lequel) : l'app entière, une fois l'intégration activée sur le compte. */
+window.__integre=window.top!==window;
 if(window.__integre)document.documentElement.classList.add("integre");
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -329,21 +329,11 @@ button:disabled{cursor:not-allowed}
 </style>
 
 <style id="style-integre">
-/* Vue intégrée (cadre du cockpit) : rien ne s'affiche tant que l'intégration n'est pas confirmée active (integre-ok). */
-.integre :is(.top,.banner,.sous,.liens,.infos,.sup-btn,.sup-panel,.music-player){display:none!important}
-.integre body{margin:0}.integre:not(.integre-ok) .wrap{display:none}.integre.integre-ok .mur{display:none}
-.integre .wrap,.integre .sur-focus .wrap,.integre .en-focus .wrap{padding-block:12px;min-height:100dvh;box-sizing:border-box}
-.integre .view.on{flex:1;display:flex;flex-direction:column}.integre .foyer,.integre .en-focus .foyer{flex:1;min-height:0}
-.integre .scene{gap:clamp(6px,2vh,18px)}
-.integre .foyer .ringbox,.integre .en-focus .foyer .ringbox{height:min(38vh,330px)}
-.integre .foyer:is([data-phase="idle"],[data-phase="lobby"]) .ringbox{height:min(34vh,330px);margin-top:calc(min(34vh,330px)*-.24)}
-.integre .phrase{font-size:clamp(1.3rem,6.4vw,2.2rem)}.integre .foyer .time{font-size:clamp(3rem,min(20vw,17vh),6rem)}
-.integre .foyer .phase{font-size:1.3rem;overflow-wrap:anywhere}.integre .foyer[data-phase="focus"] .phase{font-size:1.05rem}
-.integre .foyer .actions .btn{min-height:46px}.integre .feuille.mots{margin-top:12px}.integre .feuille{max-height:calc(100dvh - 24px)}
-.integre .toasts{bottom:0}.integre .login-mark,.integre .login-intro,.integre .login-tabs{display:none}.integre .login-card{padding:20px 18px;box-sizing:border-box}.integre .login-card h1{font-size:1.6rem;margin-top:0}
-.mur{min-height:100dvh;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.mur:empty{display:none}
+/* Dans le cadre du cockpit : rien ne s'affiche tant que l'intégration n'est pas confirmée active (integre-ok). */
+.integre:not(.integre-ok) :is(.wrap,.sup-btn,.sup-panel,.tirage){display:none!important}.integre.integre-ok .mur{display:none}
+.integre .login-card{box-sizing:border-box}
+.mur{min-height:calc(100dvh - 16px);box-sizing:border-box;padding:20px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.mur:empty{display:none}
 .mur h1{font-size:1.4rem;font-weight:700;margin:0}.mur p{margin:0;color:var(--muted);max-width:30em}
-@media (max-height:360px){.integre .foyer .ringbox{display:none}}
 </style>
 <div class="wrap">
   <header class="top">
@@ -1013,6 +1003,13 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 function toast(msg){const t=el("div",{class:"toast",text:msg});(document.querySelector("dialog[open]")||document.body).append($("toasts"));$("toasts").append(t);while($("toasts").childElementCount>3)$("toasts").firstChild.remove();setTimeout(()=>t.classList.add("out"),4200);setTimeout(()=>t.remove(),4700);}
 
 const INTEGRE=!!window.__integre;
+/* Les navigateurs interdisent confirm() et prompt() dans le cadre d'un autre site : on y ouvre une feuille à la place. */
+function feuilleCadre(titre,corps,boutons){return new Promise(ok=>{let rep=false;const w=el("dialog",{class:"feuille","aria-labelledby":"cadre-t"},el("div",{class:"f-in"},el("h2",{id:"cadre-t",style:"font-size:1.15rem;margin:0;white-space:pre-line",text:titre}),corps,
+    el("div",{class:"actions"},...boutons.map(([t,v,c])=>el("button",{type:"button",class:"btn "+c,onclick:()=>{rep=v;w.close();},text:t})))));
+  w.addEventListener("close",()=>{if(w.contains($("toasts")))document.body.append($("toasts"));w.remove();ok(rep);});document.body.append(w);w.showModal();});}
+const demande=async m=>INTEGRE?feuilleCadre(m,null,[["Annuler",false,""],["Confirmer",true,"primary"]]):confirm(m);
+function montreLien(url){if(!INTEGRE){window.prompt("Copie ce lien :",url);return;}
+  const i=el("input",{class:"task",readonly:"",value:url,"aria-label":"Lien d'invitation"});i.addEventListener("focus",()=>i.select());feuilleCadre("Copie ce lien :",i,[["Fermer",false,""]]);}
 /* ---------- dates ---------- */
 /* feuilles de l'écran Focus : une seule ouverte à la fois */
 function ferme(sauf){document.querySelectorAll("dialog.feuille[open]").forEach(d=>{if(d.id!==sauf)d.close();});}
@@ -1024,7 +1021,7 @@ const pad=n=>String(n).padStart(2,"0");
 /* ---------- nouveautés ----------
    nouveautes.json : une note par mise en ligne, la plus récente en premier, « id » qui augmente toujours.
    La pastille reste allumée tant que la dernière note n'a pas été ouverte sur cet appareil. */
-(async()=>{if(INTEGRE)return;let L;try{const q=await fetch("nouveautes.json",{cache:"no-cache"});if(!q.ok)return;L=await q.json();}catch(e){return;}
+(async()=>{let L;try{const q=await fetch("nouveautes.json",{cache:"no-cache"});if(!q.ok)return;L=await q.json();}catch(e){return;}
   if(!Array.isArray(L)||!L.length)return;
   const b=$("news-btn"),der=L[0].id;let vu=store.get("pousse.news",null);
   /* tout nouveau joueur : rien n'est « nouveau » pour lui */
@@ -1193,7 +1190,7 @@ function recordSession(o){
     if(o.end&&myDoc.focusFini===o.end){attOublie(new Set([sess.id]));ckAilleurs(o.end);if(T.last===sess)toIdle();toast("Cette session a déjà été terminée sur un autre appareil.");return;}
     const d=clone(myDoc),{goalHit,tirage}=compte(d,sess,o.end);
     comptes.add(sess.id);attSession(sess,o.end);
-    myDoc=d;checkBadges(true);persist();if(tirage){INTEGRE?ckTirage(tirage):jaRevele(tirage);jaEnvoie();}
+    myDoc=d;checkBadges(true);persist();if(tirage){jaRevele(tirage);jaEnvoie();}
     if(goalHit)toast("Objectif du jour atteint ("+plural(d.goal,"pomodoro")+")"+(sess.goalBonus?" : +"+plural(GOAL_BONUS.tom,"tomate")+" et +"+GOAL_BONUS.xp+" XP bonus !":" !"));
     renderData();
   });
@@ -1307,7 +1304,7 @@ function titre(sec){const t=pad(Math.floor(sec/60))+":"+pad(sec%60),v=T.phase===
 let notifVue=null;
 function notifie(t,body){if(!notifOn()||!document.hidden&&document.hasFocus())return;try{if(notifVue)notifVue.close();const n=notifVue=new Notification(t,{body,tag:"concentre",silent:cfg.sound!==false});n.onclick=()=>{window.focus();location.hash="#focus";n.close();};}catch(e){}}
 /* une seule ligne dans Réglages : la page prévient sur ordinateur, le serveur sur téléphone */
-function reglageNotif(){const l=$("notif-l"),aj=pushAjout();l.hidden=!notifOk&&!pushPossible()&&!aj;$("notif").checked=TEL?!!cfg.push&&!!PU.ep:notifOn();$("notif").disabled=aj;
+function reglageNotif(){const l=$("notif-l"),aj=pushAjout();l.hidden=INTEGRE||!notifOk&&!pushPossible()&&!aj;/* un cadre ne peut pas demander les notifications */$("notif").checked=TEL?!!cfg.push&&!!PU.ep:notifOn();$("notif").disabled=aj;
   l.querySelector(".muted").textContent=!TEL?"Quand tu es sur un autre onglet ou un autre logiciel":aj?"Sur iPhone, ajoute d'abord Concentré à l'écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil »":"Même quand l'écran est éteint";}
 async function activeNotif(on){if(on&&Notification.permission!=="granted"){let p="denied";try{p=await Notification.requestPermission();}catch(e){}on=p==="granted";if(!on)toast("Ton navigateur bloque les notifications de Concentré. Tu peux les autoriser à gauche de l'adresse du site.");}
   cfg.notif=on;saveCfg();$("notif").checked=notifOn();}
@@ -1477,7 +1474,7 @@ function majPhrase(){
   if(T.phase!==phaseVue){phaseVue=T.phase;ferme("f-musique");}
 }
 function musTexte(){return MU.blocked?"Activer le son":MU.playing?"Musique en lecture":"Musique";}
-function lienMusique(){return INTEGRE?"":el("button",{type:"button",class:"txt","data-f":"musique"},svg('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'),el("span",{class:"mus-txt",text:musTexte()}));}
+function lienMusique(){return el("button",{type:"button",class:"txt","data-f":"musique"},svg('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'),el("span",{class:"mus-txt",text:musTexte()}));}
 function renderTimer(full){
   const now=Date.now();let p=0,dead=false,ring=0,ringCls="",time=cfg.focus*60000;
   if(T.phase==="focus"){p=(now-T.startAt)/(T.endAt-T.startAt);ring=p;time=T.endAt-now;}
@@ -1504,7 +1501,7 @@ function renderTimer(full){
     if(suite()){ph.textContent="Série en attente · "+T.serie.i+" sur "+T.serie.n;sub.textContent="Le pomodoro suivant n'est pas parti tout seul. Reprends quand tu veux.";
       acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
     else acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Planter"}));
-    const jr=canCloud()&&!INTEGRE?joinableGuildRooms()[0]:null;if(jr)acts.append(el("button",{class:"btn green",onclick:()=>joinGuildRoom(jr.id),text:"Rejoindre « "+((S.guilds[jr.guild]||{}).name||"ta guilde")+" » · "+foisMin(jr.serie||1,jr.min)}));}
+    const jr=canCloud()?joinableGuildRooms()[0]:null;if(jr)acts.append(el("button",{class:"btn green",onclick:()=>joinGuildRoom(jr.id),text:"Rejoindre « "+((S.guilds[jr.guild]||{}).name||"ta guilde")+" » · "+foisMin(jr.serie||1,jr.min)}));}
   else if(T.phase==="lobby"&&T.startAt){ph.textContent="Ça démarre !";sub.textContent="Tout le monde démarre en même temps : "+foisMin(T.serie?T.serie.n:1,T.min)+" de focus.";const sb=soundButton();if(sb)acts.append(sb);}
   else if(T.phase==="lobby"){const n=participants().length;ph.textContent="Salle d'attente · "+plural(n,"présent");
     const sl=S.groups[T.gid],chef=isChef(sl),ns=sl&&sl.serie||1,du=foisMin(ns,T.min)+(ns>1?", pauses de "+roomBreak(sl)+"\u00a0min":"");
@@ -1621,7 +1618,7 @@ async function shareRoom(id,auto){
   const url=roomUrl(id,r.invite);const text="Rejoins ma session de groupe sur Concentré ("+foisMin(r.serie||1,r.min)+", on démarre ensemble) :";
   if(!auto&&navigator.share&&matchMedia("(pointer: coarse)").matches){try{await navigator.share({title:"Concentré",text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
   try{await navigator.clipboard.writeText(text+" "+url);toast("Lien copié : colle-le à tes amis (WhatsApp, Discord…).");}
-  catch(e){if(!auto)window.prompt("Copie ce lien :",url);}
+  catch(e){if(!auto)montreLien(url);}
 }
 async function launchRoom(){
   const r=myRoom();if(!r||T.startAt||!isChef(r))return;
@@ -1688,7 +1685,7 @@ function peopleList(r,ids){
 /* Le chef retire quelqu'un (fonction kick_member : il ne pourra pas revenir dans cette salle). */
 async function kickMember(id){
   const r=myRoom();if(!isChef(r)||T.startAt||!S.db.rpc)return;
-  if(!confirm("Retirer "+nameOf(id)+" de la salle ?\nIl ne pourra plus revenir dans cette salle (en cas d'erreur, crée une nouvelle salle et renvoie le lien)."))return;
+  if(!await demande("Retirer "+nameOf(id)+" de la salle ?\nIl ne pourra plus revenir dans cette salle (en cas d'erreur, crée une nouvelle salle et renvoie le lien)."))return;
   S.groups=Object.assign({},S.groups,{[T.gid]:Object.assign({},r,{members:Object.assign({},r.members,{[id]:-1})})});renderTimer(true);renderData();
   try{await S.db.rpc("kick_member",{p_gid:T.gid,p_uid:id});toast(nameOf(id)+" a été retiré de la salle.");}
   catch(e){toast("Impossible de retirer cette personne pour le moment.");}
@@ -1710,7 +1707,7 @@ async function setRoomDur(k,v){
 }
 /* ---------- invitations (lien d'une salle) ---------- */
 /* Liens : #rejoindre/<salle>.<code> (salle de groupe) ou #guilde/<guilde>.<code> (guilde, mémorisé avec le préfixe « g: »). */
-function captureInvite(){if(INTEGRE)return false;const h=location.hash||"";const g=h.startsWith("#guilde/");if(!g&&!h.startsWith("#rejoindre/"))return false;
+function captureInvite(){if(INTEGRE)return false;/* l'adresse du cadre est choisie par l'hôte */const h=location.hash||"";const g=h.startsWith("#guilde/");if(!g&&!h.startsWith("#rejoindre/"))return false;
   try{localStorage.setItem(INVITE_KEY,g?"g:"+h.slice("#guilde/".length):h.slice("#rejoindre/".length));}catch(e){}
   history.replaceState(null,"",location.pathname+location.search+(g?"#groupes":"#focus"));return true;}
 const guildUrl=(id,code)=>location.origin+location.pathname+"#guilde/"+id+"."+code;
@@ -1744,7 +1741,7 @@ async function processInvite(){
 function inviteCode(){return(rid()+rid()).replace(/[^a-z0-9]/g,"").slice(0,20);}
 /* Les sessions de groupe sont présentées une fois, après une première session réussie : d'abord planter, ensuite inviter. */
 function maybeOnboard(){
-  if(INTEGRE||!canCloud()||store.get("pousse.onboarded",0)||!myDoc.totalPomos)return;
+  if(INTEGRE&&CK.on!==true||!canCloud()||store.get("pousse.onboarded",0)||!myDoc.totalPomos)return;
   if(myDoc.totalPomos>5){store.set("pousse.onboarded",1);return;}/* joueur déjà habitué, sur un nouvel appareil */
   if(pris()||suite()||T.phase==="done"||view!=="focus"||tirageEnCours||document.querySelector("dialog[open]"))return;
   store.set("pousse.onboarded",1);
@@ -1933,17 +1930,17 @@ async function shareGuild(id,auto){
   const g=S.guilds[id];if(!g||!g.invite)return;const url=guildUrl(id,g.invite);const text="Rejoins ma guilde « "+g.name+" » sur Concentré, on se motive ensemble :";
   if(!auto&&navigator.share&&matchMedia("(pointer: coarse)").matches){try{await navigator.share({title:"Concentré",text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
   try{await navigator.clipboard.writeText(text+" "+url);toast(auto?"Guilde créée ! Le lien d'invitation est copié : envoie-le à ton équipe.":"Lien d'invitation copié.");}
-  catch(e){if(!auto)window.prompt("Copie ce lien :",url);else toast("Guilde créée ! Invite ton équipe avec le bouton « Inviter ».");}
+  catch(e){if(!auto)montreLien(url);else toast("Guilde créée ! Invite ton équipe avec le bouton « Inviter ».");}
 }
 async function leaveGuild(id){
   const g=S.guilds[id];if(!g)return;const alone=memberIdsOf(g).length<=1;
-  if(!confirm(alone?"Quitter « "+g.name+" » ? Tu es le dernier membre : la guilde sera supprimée.":"Quitter la guilde « "+g.name+" » ?"+(g.by===S.myId?" Le membre le plus ancien deviendra chef.":"")))return;
+  if(!await demande(alone?"Quitter « "+g.name+" » ? Tu es le dernier membre : la guilde sera supprimée.":"Quitter la guilde « "+g.name+" » ?"+(g.by===S.myId?" Le membre le plus ancien deviendra chef.":"")))return;
   try{await S.db.rpc("leave_guild",{p_gid:id});const x=Object.assign({},S.guilds);delete x[id];S.guilds=x;S.guildSel=null;store.set("pousse.guildSel",null);toast("Tu as quitté « "+g.name+" ».");renderData();}
   catch(e){toast("Impossible de quitter la guilde pour le moment.");}
 }
 async function kickGuild(id,uid){
   const g=S.guilds[id];if(!g||g.by!==S.myId)return;
-  if(!confirm("Exclure "+nameOf(uid)+" de la guilde ? Il ne pourra plus revenir avec le lien."))return;
+  if(!await demande("Exclure "+nameOf(uid)+" de la guilde ? Il ne pourra plus revenir avec le lien."))return;
   S.guilds=Object.assign({},S.guilds,{[id]:Object.assign({},g,{members:Object.assign({},g.members,{[uid]:-1})})});renderGroups();
   try{await S.db.rpc("kick_guild",{p_gid:id,p_uid:uid});toast(nameOf(uid)+" a été exclu de la guilde.");}
   catch(e){toast("Impossible d'exclure ce membre pour le moment.");}
@@ -2254,7 +2251,7 @@ $("set-account").addEventListener("click",()=>{const acc=document.querySelector(
 
 let view="focus";const VIEWS=["focus","jardin","club","groupes","profil","boutique","retours","reglages"];
 function route(){if((location.hash||"")==="#retours"){history.replaceState(null,"",location.pathname+location.search+"#focus");setTimeout(()=>openSupport(),0);}/* l'onglet Retours est devenu la bulle de support */
-  const h=(location.hash||"").slice(1);if(view!=="retours")prevView=view;const avant=view;view=VIEWS.includes(h)&&!INTEGRE?h:"focus";if(view!==avant)scrollTo({top:0,behavior:"instant"});if(view==="retours")renderFeedback();if(view==="reglages"){renderSettings();ckReglage();}
+  const h=(location.hash||"").slice(1);if(view!=="retours")prevView=view;const avant=view;view=VIEWS.includes(h)?h:"focus";if(view!==avant)scrollTo({top:0,behavior:"instant"});if(view==="retours")renderFeedback();if(view==="reglages"){renderSettings();ckReglage();}
   for(const v of VIEWS)$("v-"+v).classList.toggle("on",v===view);
   ferme();
   /* trois entrées en haut ; Guildes et Communauté sont dans Ensemble, Boutique et Réglages avec le profil */
@@ -2540,7 +2537,7 @@ function supItem(it){const mine=it.user_id===S.myId;
     const rep=el("textarea",{placeholder:"Ta réponse (visible par l'auteur du ticket)","aria-label":"Réponse",maxlength:"2000"});rep.value=it.reply||"";
     kids.push(el("div",{class:"sup-admin"},sel,rep,el("div",{class:"actions",style:"margin:0;gap:6px;justify-content:flex-start"},
       el("button",{class:"btn sm green",onclick:async()=>{try{await FB.api.setStatus(it.id,{status:sel.value,reply:rep.value.trim().slice(0,2000)});toast("Ticket mis à jour.");await loadFeedback();}catch(e){toast("Mise à jour impossible.");}},text:"Enregistrer"}),
-      el("button",{class:"btn sm",onclick:async()=>{if(!confirm("Supprimer ce ticket ?"))return;try{await FB.api.remove(it.id);await loadFeedback();}catch(e){toast("Suppression impossible.");}},text:"Supprimer"}))));}
+      el("button",{class:"btn sm",onclick:async()=>{if(!await demande("Supprimer ce ticket ?"))return;try{await FB.api.remove(it.id);await loadFeedback();}catch(e){toast("Suppression impossible.");}},text:"Supprimer"}))));}
   else if(it.reply)kids.push(el("div",{class:"sup-reply"},el("b",{text:"Réponse : "}),it.reply));
   return el("div",{class:"sup-item"},...kids);}
 /* les éléments de la bulle sont après le script : on l'affiche aussi une fois la page entièrement construite */
@@ -2577,12 +2574,12 @@ const fmtWait=n=>{const m=n*10;return m<60?m+" min":"≈ "+Math.round(m/60)+" h"
 function spend(price){if((myDoc.tomatoes||0)<price)return false;myDoc.tomatoes-=price;myDoc.tomatoesSpent=(myDoc.tomatoesSpent||0)+price;return true;}
 function afterShop(msg){persist();renderData();if(msg)toast(msg);}
 function equip(k){myDoc.avatar=k;afterShop(k?"Avatar équipé.":"Avatar de base remis.");}
-function buyAvatar(a){const p=AV_TIERS[a.tier].price;if(owns(a.id))return equip(a.id);
-  if(!confirm("Acheter l'avatar « "+a.name+" » pour "+p+" tomates ?"))return;
+async function buyAvatar(a){const p=AV_TIERS[a.tier].price;if(owns(a.id))return equip(a.id);
+  if(!await demande("Acheter l'avatar « "+a.name+" » pour "+p+" tomates ?"))return;
   if(!spend(p)){toast("Pas assez de tomates pour le moment.");return;}
   myDoc.owned=Object.assign({},myDoc.owned,{[a.id]:Date.now()});myDoc.avatar=a.id;afterShop("« "+a.name+" » est à toi, il est équipé.");}
-function buyPhoto(){if(owns("photo"))return pickPhoto();
-  if(!confirm("Débloquer ta propre photo de profil pour "+PHOTO_PRICE+" tomates ? Tu pourras la changer ensuite gratuitement."))return;
+async function buyPhoto(){if(owns("photo"))return pickPhoto();
+  if(!await demande("Débloquer ta propre photo de profil pour "+PHOTO_PRICE+" tomates ? Tu pourras la changer ensuite gratuitement."))return;
   if(!spend(PHOTO_PRICE)){toast("Pas assez de tomates pour le moment.");return;}
   myDoc.owned=Object.assign({},myDoc.owned,{photo:Date.now()});afterShop("Photo débloquée : choisis ton image.");pickPhoto();}
 /* Photo : recadrée au carré et réduite (160 px, JPEG) pour rester légère, stockée avec le profil. */
@@ -2744,20 +2741,19 @@ async function ckVerifie(){let on=null;try{if(CK.api)on=await CK.api.lit();}catc
   document.documentElement.classList.toggle("integre-ok",CK.on===true);
   const etat=CK.on===false?"off":CK.on===null?"panne":"";
   if(etat!==CK.mur){CK.mur=etat;$("mur").replaceChildren(...(etat==="off"?[el("h1",{text:"Intégration désactivée"}),
-      el("p",{text:"Rien n'est affiché ni partagé avec ce site. Tu peux l'activer dans les réglages de Concentré."}),
-      el("a",{class:"btn primary",href:"./#reglages",target:"_blank",rel:"noopener",text:"Ouvrir les réglages"}),
+      el("p",{text:"Active-la pour utiliser Concentré ici. cockpit-yoxx.vercel.app recevra le nom de ta tâche et les minutes de chaque session lancée ici. Tu peux la couper quand tu veux dans Réglages."}),
+      el("button",{type:"button",class:"btn primary",onclick:async e=>{e.target.disabled=true;try{await CK.api.ecrit(true);await ckVerifie();}catch(x){toast("Ce réglage n'a pas pu être enregistré. Réessaie dans un instant.");}e.target.disabled=false;},text:"Activer"}),
       el("button",{type:"button",class:"txt",onclick:()=>{const b=document.querySelector(".account-btn");if(b)b.click();},text:"Me déconnecter ici"})]
     :etat?[el("p",{text:"Connexion impossible pour le moment. Nouvel essai dans quelques secondes."})]:[]));}
   return on;}
 /* Accord retiré : plus rien à envoyer, et le cadre lâche le minuteur sans toucher au compte. L'app propose alors « Reprendre ici ». */
-function ckCoupe(){CK.file=[];ckFile();if(T.phase==="idle"&&!T.serie)return;ferme();musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
-function ckTirage(t){if(!t.k)return;toast("Trouvé pour ton jardin : "+(t.k==="eau"?"10 cases d'eau":(JA_EL.find(x=>x[0]===t.k)||[])[1])+".");}
+function ckCoupe(){CK.file=[];ckFile();if(T.phase==="idle"&&!T.serie)return;ferme();if(T.phase==="lobby"&&T.gid)quitRoom(T.gid);musicAuto(false);wake(false);T={phase:"idle"};saveT();renderTimer(true);}
 document.addEventListener("visibilitychange",()=>{if(INTEGRE&&CK.api&&!document.hidden)ckVerifie();});
-/* Réglage, dans l'app : visible pour l'admin seulement (le cockpit est un site privé). */
-async function ckReglage(){if(INTEGRE||!CK.api||!FB.admin||CK.occupe)return;const c=$("cockpit");let on=null;try{on=await CK.api.lit();}catch(e){}
-  if(CK.occupe)return;if(on!==null)CK.on=on;c.checked=!!CK.on;c.disabled=on===null;$("cockpit-carte").hidden=false;}
+/* Réglage : visible dans le cadre, et dans l'app pour qui l'a activé (et pour l'admin). Les autres joueurs ne le voient pas. */
+async function ckReglage(){if(!CK.api||CK.occupe)return;const c=$("cockpit");let on=null;try{on=await CK.api.lit();}catch(e){}
+  if(CK.occupe)return;if(on!==null)CK.on=on;c.checked=!!CK.on;c.disabled=on===null;$("cockpit-carte").hidden=!INTEGRE&&!FB.admin&&!CK.on;}
 $("cockpit").addEventListener("change",async e=>{const c=e.target,on=c.checked;CK.occupe=true;c.disabled=true;
-  try{await CK.api.ecrit(on);CK.on=on;toast(on?"Intégration activée.":"Intégration désactivée : le cockpit ne reçoit plus rien.");}
+  try{await CK.api.ecrit(on);CK.on=on;toast(on?"Intégration activée.":"Intégration désactivée : le cockpit ne reçoit plus rien.");if(INTEGRE)ckVerifie();}
   catch(x){c.checked=!on;toast("Ce réglage n'a pas pu être enregistré. Réessaie dans un instant.");}
   c.disabled=false;CK.occupe=false;});
 
@@ -2772,7 +2768,7 @@ async function boot(){
   const [db,user,fb,ck]=await Promise.all([use("db"),use("user"),use("feedback"),use("integration")]);
   CK.api=ck;if(INTEGRE){ckVerifie();setInterval(()=>{if(!document.hidden)ckVerifie();},20000);}
   S.user=user;if(window.__pousseToast){toast(window.__pousseToast);window.__pousseToast=null;}
-  if(fb){FB.api=fb;fb.isAdmin().then(a=>{FB.admin=a;ckReglage();renderFeedback();renderSupport();renderAmbStats();});fb.onChange(loadFeedback);loadFeedback();}
+  if(fb){FB.api=fb;fb.isAdmin().then(a=>{FB.admin=a;if(view==="reglages")ckReglage();renderFeedback();renderSupport();renderAmbStats();});fb.onChange(loadFeedback);loadFeedback();}
   renderFeedback();
   if(user){try{S.me=await user.me();S.myId=S.me.id;store.set("pousse.qui",S.myId);}catch(e){}}
   if(db&&S.myId){
@@ -2809,7 +2805,7 @@ async function boot(){
     db.collection("guildpub").onSnapshot(snap=>{const g={};snap.docs.forEach(d=>{if(d.exists&&d.data())g[d.id]=d.data();});S.guildpub=g;renderData();},()=>{});
   }else{S.status="local";markReady();}
   renderAll();
-  whenReady(()=>INTEGRE?ckEnvoie():setTimeout(async()=>{pushInit();await processInvite();setInterval(maybeOnboard,2000);},1500));
+  whenReady(()=>setTimeout(async()=>{if(INTEGRE)ckEnvoie();else pushInit();await processInvite();setInterval(maybeOnboard,2000);},1500));
 }
 boot();
 })();
