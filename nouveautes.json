@@ -1,5 +1,13 @@
 [
   {
+    "id": 13,
+    "date": "2027-01-01",
+    "titre": "Un mini-minuteur plus lisible",
+    "points": [
+      ["Amélioré", "Quand tu réduis le mini-minuteur au maximum, le temps et ton plant s'affichent en plus grand, au centre."]
+    ]
+  },
+  {
     "id": 12,
     "date": "2026-12-30",
     "titre": "Tes sessions suivent mieux d'un appareil à l'autre",

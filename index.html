@@ -1391,7 +1391,7 @@ document.addEventListener("visibilitychange",()=>enCours(document.hidden));
 const MI={w:null,non:false,cle:""},miniOk=!TEL&&!INTEGRE&&"documentPictureInPicture" in window;
 const MINI_CSS=`*{box-sizing:border-box;margin:0}html,body{height:100%}body{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;padding:6px 18px 10px 14px;background:var(--surface);color:var(--ink);font-family:var(--f-body);overflow:hidden;cursor:pointer;user-select:none}
 img{height:min(96px,calc(100vh - 20px));width:auto;display:block}b{display:block;font:700 min(44px,15vw,46vh)/1.05 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}span{display:block;margin-top:2px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-i{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--leaf);transform-origin:0 50%}@media(max-height:58px){span{display:none}}@media(max-width:190px){img{display:none}body{grid-template-columns:1fr}}`;
+i{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--leaf);transform-origin:0 50%}@media(max-height:58px){span{display:none}body{grid-template-columns:auto auto;justify-content:center;gap:0 12px;padding:2px 10px 5px}img{height:calc(100vh - 8px)}b{font-size:min(44px,17vw,76vh)}}@media(max-width:190px){img{display:none}body{grid-template-columns:1fr}}`;
 async function ouvreMini(){if(!miniOk||MI.w)return;let w;try{w=await documentPictureInPicture.requestWindow({width:290,height:160});}catch(e){return;}
   const d=w.document;MI.w=w;MI.cle="";d.documentElement.lang="fr";d.title="Concentré";
   document.querySelectorAll('link[href*="fonts.googleapis"]').forEach(l=>d.head.append(d.importNode(l,true)));
