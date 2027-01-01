@@ -1,5 +1,14 @@
 [
   {
+    "id": 14,
+    "date": "2027-01-01",
+    "titre": "Enchaîne plusieurs tâches dans un focus",
+    "points": [
+      ["Nouveau", "Note tes tâches et choisis leur ordre avant de planter."],
+      ["Nouveau", "Pendant le focus, coche une tâche : la suivante arrive et le temps continue."]
+    ]
+  },
+  {
     "id": 13,
     "date": "2027-01-01",
     "titre": "Un mini-minuteur plus lisible",

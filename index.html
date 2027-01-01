@@ -366,6 +366,11 @@ button:disabled{cursor:not-allowed}
         <div class="time" id="time" role="timer">25:00</div>
         <div class="phase" id="phase"></div>
         <div class="phase-sub" id="phase-sub"></div>
+        <div class="file" id="file">
+          <div id="file-main"></div>
+          <ul class="file-l" id="file-l"></ul>
+          <form class="t-add" id="file-add"><input class="task" maxlength="80" aria-label="Ajouter une tâche à la file" placeholder="Ajouter une tâche" autocomplete="off" enterkeyhint="done"><button class="btn">Ajouter</button></form>
+        </div>
         <div class="with" id="with"></div>
         <div class="actions" id="actions"></div>
       </div>
@@ -425,8 +430,11 @@ button:disabled{cursor:not-allowed}
     </div></dialog>
     <dialog class="feuille mots" id="f-tache" aria-labelledby="f-tache-t"><div class="f-in">
       <div class="f-tete"><h2 id="f-tache-t">Sur quoi tu travailles ?</h2><button type="button" class="f-x" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <input class="task" id="task-label" maxlength="80" aria-labelledby="f-tache-t" placeholder="Chapitre 3 du mémoire, devis client…" autocomplete="off" enterkeyhint="done" autofocus>
+      <form class="t-add" id="t-form"><input class="task" id="task-label" maxlength="80" aria-labelledby="f-tache-t" placeholder="Chapitre 3, devis client…" autocomplete="off" enterkeyhint="done" autofocus><button class="btn">Ajouter</button></form>
+      <ul class="t-liste" id="t-liste"></ul>
+      <p class="muted small" id="t-aide"></p>
       <div class="chips" id="cats" role="group" aria-label="Catégorie"></div>
+      <button type="button" class="btn green" data-ferme>Valider</button>
     </div></dialog>
     <dialog class="feuille" id="f-groupe" aria-labelledby="f-groupe-t"><div class="f-in">
       <div class="f-tete"><h2 id="f-groupe-t">À plusieurs</h2><button type="button" class="f-x" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -926,6 +934,19 @@ button:disabled{cursor:not-allowed}
 .f-x{width:44px;height:44px;margin:-6px -12px -6px 0;display:grid;place-items:center;border:0;background:none;color:var(--muted);flex:none}.f-x:hover{color:var(--ink)}
 .feuille .preset,.feuille .chip,.feuille .btn{min-height:44px}.feuille .stepper button{width:44px;height:44px}.feuille .dur input{height:42px;font-size:1rem}
 .feuille .durs{align-items:flex-start}.feuille .dur-row{justify-content:flex-start}.feuille .dur-lbl{text-align:left;flex-basis:100%}.feuille .dur{margin:0}
+/* file de tâches : la feuille, puis l'enchaînement pendant le focus */
+.t-add{display:flex;gap:8px;margin:0}.t-add .task{flex:1;min-width:0;font-size:1rem}.t-add .btn{min-height:44px;flex:none}
+.t-liste,.file-l{list-style:none;margin:0;padding:0;text-align:left}.t-liste:empty,.file-l:empty,#t-aide:empty{display:none}
+.t-liste li,.file-l li{display:flex;align-items:center;border-top:1px solid var(--line)}.t-liste li:first-child,.file-l li:first-child{border:0}
+.t-choix{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.t-choix span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.t-choix[aria-pressed="true"]{font-weight:600}
+.t-rond{width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center;font:700 13px var(--f-mono)}.t-rond.plein{background:var(--leaf);border-color:var(--leaf);color:var(--surface)}.t-rond svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.t-fait>span:nth-child(2){color:var(--muted);text-decoration:line-through}
+.t-x{width:44px;height:44px;flex:none;margin-right:-12px;border:0;background:none;color:var(--muted);font:inherit;font-size:1.3rem;cursor:pointer}.t-x:hover{color:var(--ink)}
+.file{display:none;width:100%;max-width:440px;flex-direction:column;gap:12px}.foyer[data-phase="focus"] .file{display:flex}.foyer.a-file .phase{display:none}
+.file-c{display:flex;flex-direction:column;gap:12px;padding:16px 18px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}.file-c h2{font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}.file-c p{margin:0}.file-c .b2{display:flex;gap:10px}.file-c .btn{min-height:48px}.file-c .green{flex:1}
+.file-l{padding:0 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}.file-l small{color:var(--muted);flex:none}.file-l .plus{min-height:40px;color:var(--muted);font-size:.86rem}
+.en-focus .foyer.a-file .ringbox:not(.champ){height:min(27vh,270px)}.foyer.a-file .time{font-size:clamp(3.6rem,8vw,5.2rem)}
+@media (min-width:900px){.a-file .scene:not(:has(.champ)){display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:48px;justify-items:center;align-content:center}.a-file .scene:not(:has(.champ)) .file{grid-column:2;grid-row:1/5;align-self:center}.a-file .scene:not(:has(.champ))>:not(.file){grid-column:1}.en-focus .foyer.a-file .scene:not(:has(.champ)) .ringbox{align-self:end;height:min(40vh,380px)}.a-file .scene:not(:has(.champ)) .actions{align-self:start}}
 .feuille .task{font-size:1rem}.f-lien{display:inline-flex;align-items:center;min-height:44px;align-self:flex-start}
 .feuille .goal .dots{flex:1 0 100%;order:3}.feuille .durs{gap:14px}
 #music-ctl{display:flex;flex-direction:column;gap:14px}#music-state:empty{display:none}
@@ -1422,6 +1443,7 @@ function repriseIci(){
   if(!ailleurs()||!ailleursMin())return;ensureAudio();const now=Date.now(),end=myDoc.focusUntil,min=ailleursMin(),gid=myDoc.focusGid,r=gid&&S.groups[gid];
   T={phase:"focus",startAt:end-min*60000,endAt:end,min,label:myDoc.focusLabel||"",cat:myDoc.focusCat||(r&&r.cat)||cfg.cat,beat:now,hiddenAt:0,sid:end.toString(36)+"-"+now.toString(36)};
   if(gid){T.gid=gid;T.n=r?Math.max(1,memberIdsOf(r).length):1;T.gname=(r&&r.name)||"";if(r)T.breakMin=r.breakMin;}
+  tPrend(T.label);ta().deb=now;tGarde();
   const sr=myDoc.focusSerie;if(sr&&sr.end===end&&sr.i<=sr.n)T.serie={n:sr.n,i:sr.i,min:sr.min,tom:sr.tom||0,r:sr.r||0,tr:(sr.tr||[]).slice()};
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
 }
@@ -1438,7 +1460,7 @@ function startFocus(){
   if(occupe()){const q=suite()?T.serie:null;toIdle();if(q){T.serie=q;saveT();renderTimer(true);}return;}
   ensureAudio();const now=Date.now(),sr=suite()?Object.assign({},T.serie,{i:T.serie.i+1}):cfg.serie>1?{n:cfg.serie,i:1,min:cfg.focus,tom:0,tr:[]}:null,min=sr?sr.min:cfg.focus;
   if(tirageFin)tirageFin();
-  T={phase:"focus",startAt:now,endAt:now+min*60000,min,label:$("task-label").value.trim().slice(0,80),cat:cfg.cat,beat:now,hiddenAt:document.hidden?now:0};if(sr)T.serie=sr;
+  T={phase:"focus",startAt:now,endAt:now+min*60000,min,label:tache(),cat:cfg.cat,beat:now,hiddenAt:document.hidden?now:0};if(sr)T.serie=sr;if(!sr||sr.i===1){ta().deb=now;tGarde();}
   saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);
   if(cfg.mini&&!cfg.strict&&!MI.non)ouvreMini();
 }
@@ -1451,7 +1473,7 @@ function finPause(){if(T.gid&&suite()){chime();rejoint();return;}const sr=suite(
 function rejoint(){const now=Date.now(),o=T,pas=(o.serie.min+clampMin("break",o.breakMin))*60000;let t=o.endAt,i=o.serie.i+1;
   if(occupe()){toIdle();return;}
   if(now-t<=RETARD){const n=participants().length||o.n||1,sr=Object.assign({},o.serie,{i});if(tirageFin)tirageFin();
-    T={phase:"focus",startAt:t,endAt:t+sr.min*60000,min:sr.min,label:o.label||"",cat:o.cat,beat:now,hiddenAt:document.hidden?now:0,gid:o.gid,gname:o.gname,breakMin:o.breakMin,n,serie:sr};
+    T={phase:"focus",startAt:t,endAt:t+sr.min*60000,min:sr.min,label:tache()||o.label||"",cat:o.cat,beat:now,hiddenAt:document.hidden?now:0,gid:o.gid,gname:o.gname,breakMin:o.breakMin,n,serie:sr};
     saveT();wake(true);markFocusing();renderTimer(true);musicAuto(true);notifie("C'est reparti","Pomodoro "+i+" sur "+sr.n+".");return;}
   const i0=i;while(t<=now&&i<=o.serie.n){t+=pas;i++;}
   if(i>o.serie.n){quitteSalle();toast("La série de la salle s'est finie sans toi.");return;}
@@ -1459,17 +1481,18 @@ function rejoint(){const now=Date.now(),o=T,pas=(o.serie.min+clampMin("break",o.
 function quitteSalle(){const g=T.gid;toIdle();if(g)quitRoom(g);}
 function participants(){const r=T.gid&&S.groups[T.gid];return r?memberIdsOf(r):[];}
 function completeFocus(){musicAuto(false);
+  const nom=T.label;{const f=tFaites(T.startAt).map(x=>x.t).join(", ");if(f)T.label=f.slice(0,80);}/* la session garde le nom de ce qui a été fait */
   const gid=T.gid,end=T.endAt;const n=gid?Math.max(1,T.n||participants().length):1;
   const s=recordSession({ok:true,end,min:T.min,label:T.label,cat:T.cat,gid,gname:T.gname,n});
   const sr=T.serie,rb=gid?T.breakMin:undefined;if(sr){sr.tom+=s.tom||0;const o=s.trouve&&(s.trouve==="eau"?"10 cases d'eau":(JA_EL.find(x=>x[0]===s.trouve)||[])[1]);if(o)sr.tr.push(o);}/* une session de groupe a sa propre durée de pause */
-  ckFin("terminee",s.min);const encore=!!gid&&suite(),salle=encore?{gid,gname:T.gname,n,label:T.label,cat:T.cat}:{};
+  ckFin("terminee",s.min);const encore=!!gid&&suite(),salle=encore?{gid,gname:T.gname,n,label:nom,cat:T.cat}:{};
   T={phase:"done",last:s,breakMin:rb,sid:T.sid,...salle};if(sr)T.serie=sr;const pause=cfg.autoBreak!==false||suite();saveT();if(!suite())wake(false);chime();cfg.notifVu=(cfg.notifVu||0)+1;saveCfg();
   notifie(sr?suite()?"Pomodoro "+sr.i+" sur "+sr.n+" terminé":"Série terminée":"Session terminée",(s.tom?"+"+plural(s.tom,"tomate")+" · ":"")+"+"+(s.xp||0)+" XP."+(pause?" C'est la pause.":""));
   if(pause)startBreak(end,rb);else renderTimer(true);
   if(gid&&!encore)closeRoom(gid);
 }
 /* Passage salle d'attente → focus : on fige le nombre de participants (personne ne peut plus entrer). */
-function lobbyToFocus(now){const r=S.groups[T.gid];if(r){T.n=memberIdsOf(r).length;T.gname=r.name||"";}T.phase="focus";T.beat=now;T.hiddenAt=0;musicAuto(true);}
+function lobbyToFocus(now){const r=S.groups[T.gid];if(r){T.n=memberIdsOf(r).length;T.gname=r.name||"";}T.label=tache()||T.label;ta().deb=now;tGarde();T.phase="focus";T.beat=now;T.hiddenAt=0;musicAuto(true);}
 const serieSalle=r=>r.serie>1?{n:clampMin("serie",r.serie),i:1,min:r.min,tom:0,tr:[]}:undefined;
 function wither(reason){const m=Math.min(T.min,(Date.now()-T.startAt)/60000);const s=recordSession({ok:false,end:T.endAt,min:m,label:T.label,cat:T.cat,gid:T.gid,gname:T.gname});ckFin("abandonnee",s.min);musicAuto(false);if(T.gid&&T.serie)quitRoom(T.gid);T={phase:"withered",last:s,reason};saveT();wake(false);renderTimer(true);}
 /* Pause après un pomodoro : 2, 5 ou 10 min selon les réglages (5 par défaut), quelle que soit la durée du focus. */
@@ -1503,12 +1526,58 @@ function resumeTimer(){
   else if(T.phase==="break"&&now>=T.endAt)T=suite()?{phase:"idle",serie:T.serie}:{phase:"idle"};
 }
 
+/* ---------- file de tâches ----------
+   l : tâches {id, t: texte, s: rang dans la file (0 = pas choisie), ok: heure où elle a été cochée}. deb : début de la session ou de la série, pour compter les tâches faites.
+   Gardée sur l'appareil, un exemplaire par compte : le document du joueur est lisible par les autres, seule la tâche en cours y va (focusLabel). */
+let TA=null,TAcle="";
+const tCle=()=>"pousse.taches."+(S.myId||store.get("pousse.qui",""));
+function ta(){const k=tCle();if(TA&&TAcle===k)return TA;TAcle=k;setTimeout(renderTaches);const v=store.get(k,null);TA={deb:0,l:[],...(v&&Array.isArray(v.l)?v:{})};
+  if(!v){const t=String(store.get("pousse.label","")||"").trim();if(t){TA.l.push({id:rid(),t:t.slice(0,80),s:1,ok:0});if(S.myId)tGarde();}}
+  const jour=new Date().setHours(0,0,0,0);TA.l=TA.l.filter(x=>!x.ok||x.ok>=Math.min(jour,TA.deb||jour));return TA;}
+function tGarde(){store.set(TAcle,TA);if(S.myId)store.set("pousse.label","");}
+const tFile=()=>ta().l.filter(x=>x.s&&!x.ok).sort((a,b)=>a.s-b.s),tache=()=>(tFile()[0]||{t:""}).t,tFaites=d=>ta().l.filter(x=>x.ok&&x.ok>=d).sort((a,b)=>a.ok-b.ok);
+const tFin=()=>tFile().reduce((m,x)=>Math.max(m,x.s),0)+1,tDebut=()=>tFile().reduce((m,x)=>Math.min(m,x.s),2)-1||-1;
+function tAjoute(t){t=String(t||"").trim().slice(0,80);if(!t)return false;const a=ta();if(a.l.filter(x=>!x.ok).length>=50){toast("50 tâches au maximum : retires-en une d'abord.");return false;}
+  const deja=a.l.find(x=>!x.ok&&x.t.toLowerCase()===t.toLowerCase());if(deja){if(!deja.s)deja.s=tFin();}else a.l.push({id:rid(),t,s:tFin(),ok:0});tChange();return true;}
+/* la file a bougé : pendant un focus, la tâche en cours change aussi pour les autres */
+function tChange(){tGarde();if(T.phase==="focus"){const t=tache();if(t!==T.label){T.label=t;saveT();if(ready&&myDoc.focusUntil===T.endAt&&myDoc.focusDev===T.dev){myDoc.focusLabel=t;persistSoon();renderData();}}}renderTimer(true);renderTaches();}
+function tCoche(x){x.ok=Date.now();x.s=0;tChange();}
+function tDecoche(x){x.ok=0;x.s=T.phase==="focus"?tDebut():tFin();tChange();}
+/* session reprise d'un autre appareil : sa tâche passe en tête de la file d'ici */
+function tPrend(t){if(!t)return;const a=ta();let x=a.l.find(v=>!v.ok&&v.t===t);if(!x)a.l.push(x={id:rid(),t,s:0,ok:0});x.s=0;x.s=tDebut();tGarde();}
+const COCHE='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.500"/></svg>';
+function tRond(x,n){const r=el("span",{class:"t-rond"+(x.ok||n?" plein":""),"aria-hidden":"true"});if(x.ok)r.append(svg(COCHE));else if(n)r.textContent=n;return r;}
+function renderTaches(){
+  const a=ta(),f=tFile(),ouv=a.l.filter(x=>!x.ok),faites=a.l.filter(x=>x.ok).sort((x,y)=>y.ok-x.ok),foc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.t:"";
+  $("t-liste").replaceChildren(...[...ouv,...faites].map(x=>{const n=f.indexOf(x)+1;return el("li",null,
+    el("button",{type:"button",class:"t-choix"+(x.ok?" t-fait":""),"data-t":x.id,"aria-pressed":x.ok?null:String(!!n),"aria-label":x.ok?x.t+", faite. Remettre dans la file":n?x.t+", numéro "+n+" dans la file":x.t,onclick:()=>{if(x.ok)tDecoche(x);else{x.s=x.s?0:tFin();tChange();}}},tRond(x,n),el("span",{text:x.t})),
+    el("button",{type:"button",class:"t-x","aria-label":"Supprimer "+x.t,onclick:()=>{a.l=a.l.filter(v=>v!==x);tChange();},text:"×"}));}));
+  $("t-aide").textContent=ouv.length>1?"Touche les tâches dans l'ordre où tu veux les faire. Les autres voient la tâche en cours et celles que tu coches.":ouv.length?"Ajoutes-en d'autres pour les enchaîner. Les autres voient la tâche en cours et celles que tu coches.":"";
+  $("task-label").toggleAttribute("autofocus",!ouv.length);
+  if(foc){const b=$("t-liste").querySelector('[data-t="'+foc+'"]');if(b)b.focus();}
+  renderFile();}
+let fileVue="";
+function renderFile(){
+  const on=T.phase==="focus",f=on?tFile():[],faites=on?tFaites(ta().deb||T.startAt):[];$("foyer").classList.toggle("a-file",on&&!!(f.length||faites.length));
+  const k=!on?"":JSON.stringify([f.map(x=>[x.id,x.t]),faites.map(x=>x.id)]);if(k===fileVue)return;fileVue=k;
+  const c=f[0],i=faites.length+1,tot=faites.length+f.length,main=$("file-main"),avait=main.contains(document.activeElement);
+  const carte=c?el("div",{class:"file-c"},el("div",{"aria-live":"polite"},el("p",{class:"muted small",text:tot>1?"Maintenant, tâche "+i+" sur "+tot:"Maintenant"}),el("h2",{text:c.t})),
+      el("div",{class:"b2"},el("button",{type:"button",class:"btn green",onclick:()=>tCoche(c),text:f.length>1?"Fait, tâche suivante":"Fait"}),f.length>1?el("button",{type:"button",class:"btn",onclick:()=>{c.s=tFin();tChange();},text:"Passer"}):null))
+    :faites.length?el("div",{class:"file-c"},el("div",{"aria-live":"polite"},el("h2",{text:faites.length>1?"Tes "+faites.length+" tâches sont faites":"Ta tâche est faite"}),el("p",{class:"muted small",text:"Ajoutes-en une, ou continue librement jusqu'à la fin."}))):null;
+  main.replaceChildren(...(carte?[carte]:[]));if(avait){const b=main.querySelector("button");if(b)b.focus();}
+  const der=faites[faites.length-1],suiv=f.slice(1,3),reste=f.length-1-suiv.length;
+  $("file-l").replaceChildren(...[...suiv.map((x,j)=>el("li",null,el("div",{class:"t-choix",style:"cursor:default"},el("span",{class:"t-rond","aria-hidden":"true",text:i+j+1}),el("span",{text:x.t}),j?null:el("small",{text:"Ensuite"})))),
+    reste>0?el("li",{class:"plus",text:"et "+plural(reste,"autre")+" après"}):null,
+    der?el("li",null,el("button",{type:"button",class:"t-choix t-fait","aria-label":der.t+", faite. Annuler",onclick:()=>tDecoche(der)},tRond(der),el("span",{text:der.t}),el("small",{text:"Annuler"}))):null].filter(Boolean));}
+const tBilan=()=>{const n=ta().deb?tFaites(ta().deb).length:0;return n?(n>1?n+" tâches faites. ":"1 tâche faite. "):"";};
+window.addEventListener("storage",e=>{if(e.key===TAcle){TA=null;renderTimer(true);renderTaches();}});
+
 const C=2*Math.PI*138;let lastPlantKey="";
 /* Écran Focus « une phrase » : les mots soulignés ouvrent leur feuille. Pendant une session, il ne reste que le plant, le temps et la tâche. */
 let phaseVue="";
 function cadre(){document.body.classList.toggle("en-focus",view==="focus"&&(T.phase==="focus"||(T.phase==="lobby"&&!!T.startAt)));document.body.classList.toggle("sur-focus",view==="focus");}
 function majPhrase(){
-  {const n=T.serie&&T.phase!=="idle"?T.serie.n:cfg.serie;$("mot-duree").textContent=(n>1?n+"\u00a0×\u00a0":"")+cfg.focus+"\u00a0minutes";}$("mot-tache").textContent=$("task-label").value.trim()||"ce que je veux";
+  {const n=T.serie&&T.phase!=="idle"?T.serie.n:cfg.serie;$("mot-duree").textContent=(n>1?n+"\u00a0×\u00a0":"")+cfg.focus+"\u00a0minutes";}{const f=tFile().map(x=>x.t),e=$("task-label").value.trim();if(e)f.push(e);$("mot-tache").textContent=f.length>1?f.length+"\u00a0tâches":f[0]||"ce que je veux";}
   const ns=cfg.serie,est=baseTomatoes(cfg.focus)*ns,tot=ns*cfg.focus+(ns-1)*breakMin(),fh=new Date(Date.now()+tot*60000);
   $("dur-gain").textContent=(ns>1?"Focus et pauses s'enchaînent tout seuls. "+fmtMin(tot)+" en tout, fini vers "+fh.getHours()+" h "+pad(fh.getMinutes())+". ":"")+(est?"Rapporte "+plural(est,"tomate")+" si tu vas au bout.":"Session courte : pas de tomate (10 min minimum).");
   $("foyer").dataset.phase=T.phase;$("foyer").classList.toggle("ailleurs",ailleurs());cadre();
@@ -1532,7 +1601,7 @@ function renderTimer(full){
   const locked=busy()||T.phase==="break";
   document.querySelectorAll(".preset[data-min]").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.min===cfg.focus));b.disabled=locked;});renderDur();
   document.querySelectorAll("#cats .chip").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.cat===cfg.cat));b.disabled=busy();});
-  $("task-label").disabled=busy();majPhrase();
+  $("task-label").disabled=busy();majPhrase();renderFile();
   if(ailleurs()){const m=Math.ceil((myDoc.focusUntil-now)/60000);ph.textContent="Session en cours ailleurs · encore "+m+" min";
     sub.textContent="Elle a été lancée dans un autre onglet ou sur un autre appareil.";
     if(ailleursMin())acts.append(el("button",{class:"btn primary",onclick:repriseIci,text:"Reprendre ici"}));
@@ -1550,15 +1619,15 @@ function renderTimer(full){
     acts.append(...roomButtons());}
   else if(T.phase==="focus"){ph.replaceChildren(el("i",{class:"pt cat-"+(T.cat||"perso")}),T.label||catName(T.cat));sub.textContent=[T.serie?"Pomodoro "+T.serie.i+" sur "+T.serie.n:"",cfg.strict?"Reste sur cette page, ton plant pousse.":""].filter(Boolean).join(" · ");
     const sb=soundButton();if(sb)acts.append(sb);acts.append(lienMusique(),lienMini(),el("button",{type:"button",class:"txt",onclick:()=>{const g=baseTomatoes(T.min);$("abandon-txt").textContent="Ton plant va faner"+(g?" et tu perds "+(g>1?"les "+g+" tomates":"la tomate")+" de cette session.":".")+(suite()?T.gid?" Tu quittes aussi la série, les autres continuent.":" La série s'arrête aussi.":"");ouvre("abandon");},text:"Abandonner"}));}
-  else if(T.phase==="done"){const l=T.last||{};if(l.tom>0)ph.replaceChildren(tomatoIcon(18),"+"+plural(l.tom,"tomate")+" · +"+(l.xp||0)+" XP");else ph.textContent="Session terminée · +"+(l.xp||0)+" XP";
-    sub.textContent=(l.tomBase===0?"Pas de tomate en dessous de 10 min. ":"")+(l.tomGroup?"Dont +"+plural(l.tomGroup,"tomate")+" de groupe. ":"")+(l.n>1?("Bonus de groupe à "+l.n+" : +"+Math.round(Math.min(.5,.1*(l.n-1))*100)+" % d'XP."):"Ta plante rejoint ton jardin et le fil de la communauté.");
+  else if(T.phase==="done"){const l=T.last||{},bil=tBilan();if(l.tom>0)ph.replaceChildren(tomatoIcon(18),"+"+plural(l.tom,"tomate")+" · +"+(l.xp||0)+" XP");else ph.textContent="Session terminée · +"+(l.xp||0)+" XP";
+    sub.textContent=bil+(l.tomBase===0?"Pas de tomate en dessous de 10 min. ":"")+(l.tomGroup?"Dont +"+plural(l.tomGroup,"tomate")+" de groupe. ":"")+(l.n>1?("Bonus de groupe à "+l.n+" : +"+Math.round(Math.min(.5,.1*(l.n-1))*100)+" % d'XP."):"Ta plante rejoint ton jardin et le fil de la communauté.");
     if(suite()){sub.textContent="Pomodoro "+T.serie.i+" sur "+T.serie.n+" fini pendant que la page dormait.";acts.append(el("button",{class:"btn primary",onclick:startFocus,text:"Reprendre la série"}),el("button",{class:"btn",onclick:toIdle,text:"Arrêter la série"}));}
     else acts.append(el("button",{class:"btn primary",onclick:()=>startBreak(undefined,T.breakMin),text:"Pause "+(T.breakMin?clampMin("break",T.breakMin):breakMin())+" min"}),el("button",{class:"btn",onclick:toIdle,text:"Nouvelle session"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   else if(T.phase==="withered"){ph.textContent="Ta plante a fané";sub.textContent=T.reason||"";
     acts.append(el("button",{class:"btn primary",onclick:toIdle,text:"Replanter"}));}
-  else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
+  else if(T.phase==="break"){const l=T.last,sr=T.serie;ph.textContent=!sr?"Pause":suite()?"Pause · "+sr.i+" sur "+sr.n:"Série terminée";sub.textContent=tBilan()+(l&&l.ok?"Bien joué : +"+(l.tom?plural(l.tom,"tomate")+" · +":"")+(l.xp||0)+" XP. ":"")+"Lève-toi, bois un verre d'eau.";
     if(T.rate){ph.textContent="Prochain départ · "+(sr.i+1)+" sur "+sr.n;sub.textContent="Le pomodoro "+T.rate+" est parti sans toi. Tu reprends avec la salle au suivant.";}
-    else if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul"+(T.gid?", pour toute la salle.":".");else if(sr)sub.textContent=plural(sr.n-(sr.r||0),"pomodoro")+(sr.r?"":" d'affilée")+" : +"+plural(sr.tom,"tomate")+"."+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
+    else if(suite())sub.textContent+=" Le pomodoro "+(sr.i+1)+" part tout seul"+(T.gid?", pour toute la salle.":".");else if(sr)sub.textContent=plural(sr.n-(sr.r||0),"pomodoro")+(sr.r?"":" d'affilée")+" : +"+plural(sr.tom,"tomate")+". "+tBilan()+(sr.tr.length?" Trouvé : "+sr.tr.join(", ")+".":"");
     acts.append(lienMusique(),lienMini());if(!T.gid)acts.append(el("button",{type:"button",class:"txt",onclick:suite()?startFocus:toIdle,text:suite()?"Passer la pause":"Finir la pause"}));if(suite())acts.append(el("button",{type:"button",class:"txt",onclick:T.gid?quitteSalle:toIdle,text:T.gid?"Quitter la série":"Arrêter la série"}));const bn=boutonNotif();if(bn)acts.append(bn);}
   champ(p);renderWith();
 }
@@ -1633,7 +1702,7 @@ async function createRoom(guildId){
   if(!canCloud()){toast("Les sessions de groupe ont besoin d'un compte : connecte-toi dans Réglages.");return;}
   if(pris()){toast("Termine d'abord ta session en cours.");return;}
   const gu=typeof guildId==="string"?S.guilds[guildId]:null;
-  ensureAudio();const id=rid(),now=Date.now();const label=$("task-label").value.trim().slice(0,80);
+  ensureAudio();const id=rid(),now=Date.now();const label=tache();
   const r={name:gu?gu.name:"Session de "+((S.me&&S.me.name)||"groupe"),by:S.myId,at:now,members:{[S.myId]:now},invite:inviteCode(),min:cfg.focus,breakMin:breakMin(),serie:cfg.serie,label,cat:cfg.cat};
   if(gu)r.guild=guildId;
   const ms=ownMusic();if(ms)r.music=ms;/* la playlist du chef est proposée à la salle */
@@ -2317,9 +2386,13 @@ $("me-chip").addEventListener("click",()=>openProfile(meKey()));
 $("strict").checked=!!cfg.strict;$("strict").addEventListener("change",e=>{cfg.strict=e.target.checked;saveCfg();renderTimer(true);});
 $("bm-week").addEventListener("click",()=>{S.boardMode="week";renderData();});
 $("bm-all").addEventListener("click",()=>{S.boardMode="all";renderData();});
-$("task-label").value=store.get("pousse.label","");
-$("task-label").addEventListener("input",e=>{store.set("pousse.label",e.target.value);majPhrase();});
-$("task-label").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ferme();}});
+$("task-label").addEventListener("input",majPhrase);
+/* Entrée ajoute la tâche ; Entrée sans texte ferme. Fermer la feuille garde aussi ce qui est écrit. */
+const tSaisie=i=>{const t=i.value;i.value="";if(!tAjoute(t)){i.value=t.trim();majPhrase();return false;}return true;};
+$("t-form").addEventListener("submit",e=>{e.preventDefault();const i=$("task-label");if(i.value.trim())tSaisie(i);i.focus();});$("task-label").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.target.value.trim()){e.preventDefault();ferme();}});
+$("f-tache").addEventListener("close",()=>{if($("task-label").value.trim())tSaisie($("task-label"));});
+$("file-add").addEventListener("submit",e=>{e.preventDefault();const i=$("file-add").querySelector("input");if(i.value.trim())tSaisie(i);i.focus();});
+renderTaches();
 $("abandon-oui").addEventListener("click",()=>{ferme();if(T.phase==="focus")wither("Session abandonnée.");});
 
 /* ---------- musique ----------
